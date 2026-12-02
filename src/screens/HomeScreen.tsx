@@ -1,7 +1,18 @@
+import { useState } from 'react'
 import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
+import type { RoomState } from '../types/room'
 
-export function HomeScreen() {
+export function HomeScreen({ room }: { room: RoomState }) {
+  const [hasCopied, setHasCopied] = useState(false)
+  const partner = room.members.find((member) => member.role === 'member')
+
+  async function copyInviteCode() {
+    await navigator.clipboard.writeText(room.inviteCode)
+    setHasCopied(true)
+    window.setTimeout(() => setHasCopied(false), 1800)
+  }
+
   return (
     <main className="screen">
       <ScreenHeader
@@ -24,10 +35,19 @@ export function HomeScreen() {
           <p className="panel__note">レベルと進行状況は今後ここに表示されます。</p>
         </Panel>
         <Panel title="旅の仲間">
-          <p className="status-value">まだ出会っていない</p>
-          <p className="panel__note">育成中の仲間は今後ここに現れます。</p>
+          <p className="status-value">{partner ? partner.displayName : 'もうひとりを待っています'}</p>
+          <p className="panel__note">{room.members.length}/2人が、この部屋へ参加しています。</p>
         </Panel>
       </div>
+      {room.members.length < 2 ? (
+        <Panel className="invite-panel" title="もうひとりを招待する">
+          <p className="invite-panel__code" aria-label={`招待コード ${room.inviteCode}`}>{room.inviteCode}</p>
+          <button className="secondary-button" onClick={() => void copyInviteCode()} type="button">
+            {hasCopied ? 'コピーしました' : '招待コードをコピー'}
+          </button>
+          <p className="panel__note">このコードは、一緒に冒険する相手だけに伝えてください。</p>
+        </Panel>
+      ) : null}
     </main>
   )
 }
