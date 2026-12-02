@@ -2,7 +2,7 @@
 
 **まだ名前のない星座** — 2人で約1年間楽しむ、スマートフォン向けファンタジーRPG風Webゲームです。
 
-フェーズ02（共通デザイン・タイトル画面・基本画面）まで完了しています。ログイン、データ保存、各ゲーム機能、具体的なシナリオはまだ実装していません。
+フェーズ03（ログイン・2人のデータ共有）を開発中です。クエストなどの各ゲーム機能と具体的なシナリオはまだ実装していません。
 
 ## 使用技術
 
@@ -10,7 +10,7 @@
 - CSS
 - Vitest / ESLint
 - GitHub Actions / GitHub Pages
-- Supabase（将来導入予定。現在は未接続）
+- Supabase Auth / Postgres / Realtime / RLS
 
 ## ローカルでの起動
 
@@ -18,8 +18,11 @@ Node.js 22以上を推奨します。
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
+
+`.env.local` にSupabaseのProject URLとPublishable keyを設定します。Publishable keyはブラウザ公開用ですが、`service_role` keyやデータベースパスワードは絶対に設定しないでください。
 
 ターミナルに表示されるローカルURLをブラウザで開いてください。
 
@@ -35,6 +38,15 @@ npm run preview
 
 本番用ファイルは `dist/` に生成されます。
 
+## Supabase
+
+- 認証：メールのマジックリンク
+- 共有：6文字の招待コードで2人用ルームへ参加
+- 認可：ルームメンバーだけが共有データを読めるRLS
+- スキーマ：`supabase/migrations/` に保存
+
+GitHub Actionsには `VITE_SUPABASE_URL` と `VITE_SUPABASE_PUBLISHABLE_KEY` をRepository secretsとして設定します。サービスロールキーやデータベースパスワードはGitHubへ登録しません。
+
 ## GitHub Pagesへの公開
 
 `.github/workflows/deploy-pages.yml` は、`main` ブランチへのpush時にテストとビルドを行い、`dist/` をGitHub Pagesへデプロイします。リポジトリ名 `wonderbound` のプロジェクトサイトを想定し、Actions上のビルドではベースパスを `/wonderbound/` に設定します。
@@ -49,13 +61,15 @@ npm run preview
 src/
 ├── components/  共通UIコンポーネント
 ├── config/      設定値とそのテスト
+├── auth/        認証状態と共有ルーム接続
+├── data/        Supabaseクライアントとデータアクセス
 ├── screens/     画面単位のコンポーネント
 ├── styles/      共通スタイル
 └── types/       共通の型定義
 public/          公開可能な静的素材
 ```
 
-ゲームロジック、データアクセス、型定義、シナリオ再生、素材の分類は、それらを実装するフェーズで `src/game`、`src/data`、`src/types`、`src/scenario`、`src/assets` などへ追加します。未実装機能の空ファイルや早すぎる抽象化は置きません。
+ゲームロジック、シナリオ再生、素材の分類は、それらを実装するフェーズで `src/game`、`src/scenario`、`src/assets` などへ追加します。未実装機能の空ファイルや早すぎる抽象化は置きません。
 
 ## 開発上の注意
 
