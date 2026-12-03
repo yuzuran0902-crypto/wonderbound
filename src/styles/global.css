@@ -919,6 +919,16 @@ button:focus-visible {
 .weapon-card h2 { margin-top: 0.3rem; font-size: 0.95rem; }
 .weapon-card__owner { color: #b8aa80; font-size: 0.73rem; }
 
+.weapon-aura { position: absolute; z-index: 0; top: 0.8rem; left: 50%; width: 5.5rem; height: 5.5rem; border-radius: 50%; background: radial-gradient(circle, rgb(225 202 126 / 18%), transparent 68%); transform: translateX(-50%); opacity: 0.35; }
+.weapon-aura--green { color: #84b18a; }
+.weapon-aura--blue { color: #79aabb; }
+.weapon-aura[data-stage='2'] { box-shadow: 0 0 0.7rem currentColor; opacity: 0.45; }
+.weapon-aura[data-stage='3'] { box-shadow: 0 0 1rem currentColor; opacity: 0.55; }
+.weapon-aura[data-stage='4'] { box-shadow: 0 0 1.2rem currentColor, inset 0 0 1rem currentColor; opacity: 0.62; }
+.weapon-aura[data-stage='5'] { box-shadow: 0 0 1.5rem currentColor, inset 0 0 1rem currentColor; opacity: 0.7; }
+.weapon-aura[data-stage='6'] { box-shadow: 0 0 1.8rem currentColor, inset 0 0 1.2rem currentColor; opacity: 0.8; }
+.weapon-aura[data-stage='7'] { box-shadow: 0 0 2.2rem currentColor, inset 0 0 1.4rem currentColor; opacity: 0.9; }
+
 .weapon-icon {
   position: absolute;
   z-index: 1;
@@ -971,6 +981,57 @@ button:focus-visible {
   content: '';
   box-shadow: 0 0 0.8rem rgb(125 160 171 / 35%);
 }
+
+.weapon-icon[data-stage='2'] { filter: drop-shadow(0 0 0.2rem #d8c274); }
+.weapon-icon[data-stage='3'] { width: 0.48rem; filter: drop-shadow(0 0 0.3rem #d8c274); }
+.weapon-icon[data-stage='4'] { height: 4.55rem; filter: drop-shadow(0 0 0.4rem #e4cc79); }
+.weapon-icon[data-stage='5'] { width: 0.5rem; height: 4.7rem; filter: drop-shadow(0 0 0.5rem #ead581); }
+.weapon-icon[data-stage='6'] { width: 0.55rem; height: 4.85rem; filter: drop-shadow(0 0 0.6rem #f0dc8c); }
+.weapon-icon[data-stage='7'] { width: 0.6rem; height: 5rem; background: linear-gradient(90deg, #b7aa80, #f1dfa1, #b7aa80); filter: drop-shadow(0 0 0.75rem #f3df8d); }
+
+.weapon-stage-summary { margin: 0.65rem 0 0.8rem; padding: 0 0.2rem; color: #cfc29e; font-size: 0.75rem; }
+.weapon-stage-summary > div { height: 0.4rem; margin: 0.4rem 0; overflow: hidden; border-radius: 999px; background: #0b1c16; }
+.weapon-stage-summary i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #668c70, #d4bd6d); }
+.weapon-stage-summary small { color: #8fa097; line-height: 1.5; }
+
+.craft-journal__add { position: relative; z-index: 2; width: 100%; min-height: 2.6rem; margin-bottom: 0.2rem; padding: 0.45rem 0.75rem; font-size: 0.78rem; }
+.craft-journal__empty { position: relative; z-index: 1; display: grid; min-height: 8rem; place-content: center; padding: 1rem; color: #8fa097; text-align: center; }
+.craft-journal__empty span { color: #c6b273; font-size: 1.5rem; }
+.craft-journal__empty p { max-width: 24rem; margin: 0.5rem 0 0; font-size: 0.82rem; line-height: 1.7; }
+.craft-record-list { position: relative; z-index: 1; display: grid; margin-top: 0.8rem; gap: 0.55rem; }
+.craft-record-list > button { display: grid; width: 100%; min-height: 5.2rem; grid-template-columns: 4.6rem 1fr; align-items: stretch; padding: 0; overflow: hidden; gap: 0.8rem; border: 1px solid rgb(210 195 151 / 20%); border-radius: 3px; color: #e8dfc7; background: #142a22; text-align: left; cursor: pointer; }
+.craft-record-list > button > img,
+.craft-record-list > button > span:first-child { width: 4.6rem; height: 100%; min-height: 5.2rem; object-fit: cover; }
+.craft-record-list > button > span:first-child { display: grid; place-items: center; color: #cbb66e; background: radial-gradient(circle, rgb(203 182 110 / 16%), transparent 55%), #1c382e; font-size: 1.4rem; }
+.craft-record-list > button > span:last-child { display: grid; min-width: 0; align-content: center; padding: 0.55rem 0.75rem 0.55rem 0; gap: 0.2rem; }
+.craft-record-list strong { overflow: hidden; font-size: 0.9rem; text-overflow: ellipsis; white-space: nowrap; }
+.craft-record-list small { color: #a89b75; font-size: 0.68rem; }
+.craft-record-list em { overflow: hidden; color: #8fa097; font-size: 0.7rem; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+
+.craft-dialog { position: fixed; z-index: 55; inset: 0; display: grid; place-items: center; padding: 1rem; }
+.craft-dialog__backdrop { position: absolute; inset: 0; width: 100%; border: 0; background: rgb(5 14 11 / 84%); backdrop-filter: blur(5px); }
+.craft-dialog__panel { position: relative; z-index: 1; display: grid; width: min(100%, 34rem); max-height: calc(100svh - 2rem); padding: 1.2rem; overflow-y: auto; gap: 0.85rem; border: 1px solid #8b7749; color: #ece3cc; background: #183027; box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%); }
+.craft-dialog__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.craft-dialog__heading p,
+.craft-dialog__heading h2 { margin: 0; }
+.craft-dialog__heading p { color: #bda961; font-size: 0.65rem; letter-spacing: 0.16em; }
+.craft-dialog__heading h2 { margin-top: 0.25rem; font-size: 1.15rem; font-weight: 500; }
+.craft-dialog__heading > button { border: 0; color: #cabe9b; background: transparent; font-size: 1.5rem; cursor: pointer; }
+.craft-dialog__panel > label { display: grid; gap: 0.35rem; color: #cbbf9f; font-size: 0.76rem; }
+.craft-dialog__panel input,
+.craft-dialog__panel textarea { width: 100%; padding: 0.7rem; border: 1px solid rgb(210 195 151 / 28%); border-radius: 3px; outline: none; color: #f1e8d2; background: #10231c; font: inherit; font-size: 0.86rem; }
+.craft-dialog__panel input:focus,
+.craft-dialog__panel textarea:focus { border-color: #d4bd71; box-shadow: 0 0 0 3px rgb(212 189 113 / 12%); }
+.craft-dialog__panel input[type='file'] { padding: 0.45rem; font-size: 0.72rem; }
+.craft-dialog__panel label > small { justify-self: end; color: #7f9387; }
+.craft-dialog__current-photo { display: grid; grid-template-columns: 5rem 1fr; align-items: center; gap: 0.7rem; color: #aebbb3; font-size: 0.74rem; }
+.craft-dialog__current-photo img { width: 5rem; height: 4rem; object-fit: cover; border: 1px solid rgb(210 195 151 / 25%); }
+.craft-dialog__current-photo label { display: flex; align-items: center; gap: 0.4rem; }
+.craft-dialog__current-photo input { width: auto; }
+.craft-dialog__actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.25rem; }
+.text-button--danger { border: 0; color: #d5a59c; background: transparent; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
+.danger-button { min-height: 2.7rem; padding: 0.55rem 0.8rem; border: 1px solid #a95f55; border-radius: 3px; color: #f3ddd8; background: #713b35; cursor: pointer; }
+.danger-button:disabled { opacity: 0.5; cursor: wait; }
 
 .screen-footnote {
   margin: 1rem 0 0;

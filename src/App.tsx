@@ -14,6 +14,7 @@ import { WorkshopScreen } from './screens/WorkshopScreen'
 import { useQuestState } from './quests/useQuestState'
 import { useRaisingState } from './raising/useRaisingState'
 import { useStoryProgress } from './story/useStoryProgress'
+import { useWorkshopState } from './workshop/useWorkshopState'
 import type { ScreenId } from './types/navigation'
 import type { RoomState } from './types/room'
 
@@ -68,6 +69,7 @@ function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
   const journal = useQuestState(room.id, userId)
   const raising = useRaisingState(room.id)
   const story = useStoryProgress(room.id)
+  const workshop = useWorkshopState(room.id, userId)
   const partnerName = room.members.find((member) => member.userId !== userId)?.displayName ?? '相手'
 
   const screens: Record<ScreenId, React.ReactNode> = {
@@ -75,7 +77,7 @@ function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
     journal: <JournalScreen journal={journal} />,
     story: <StoryScreen level={journal.level} story={story} />,
     raising: <RaisingScreen partnerName={partnerName} raising={raising} />,
-    workshop: <WorkshopScreen />,
+    workshop: <WorkshopScreen workshop={workshop} />,
   }
 
   return (
