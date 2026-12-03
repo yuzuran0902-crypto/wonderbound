@@ -12,6 +12,7 @@ import { StoryScreen } from './screens/StoryScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import { WorkshopScreen } from './screens/WorkshopScreen'
 import { useQuestState } from './quests/useQuestState'
+import { useRaisingState } from './raising/useRaisingState'
 import { useStoryProgress } from './story/useStoryProgress'
 import type { ScreenId } from './types/navigation'
 import type { RoomState } from './types/room'
@@ -65,13 +66,15 @@ type GameExperienceProps = {
 function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
   const [activeScreen, setActiveScreen] = useState<ScreenId>('home')
   const journal = useQuestState(room.id, userId)
+  const raising = useRaisingState(room.id)
   const story = useStoryProgress(room.id)
+  const partnerName = room.members.find((member) => member.userId !== userId)?.displayName ?? '相手'
 
   const screens: Record<ScreenId, React.ReactNode> = {
     home: <HomeScreen level={journal.level} room={room} totalXp={journal.totalXp} />,
     journal: <JournalScreen journal={journal} />,
     story: <StoryScreen level={journal.level} story={story} />,
-    raising: <RaisingScreen />,
+    raising: <RaisingScreen partnerName={partnerName} raising={raising} />,
     workshop: <WorkshopScreen />,
   }
 
