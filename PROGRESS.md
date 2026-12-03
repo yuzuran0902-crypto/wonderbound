@@ -102,6 +102,7 @@
 - フェーズ06単体テスト：8ファイル・21テスト成功
 - フェーズ06本番DBマイグレーション：成功
 - フェーズ06本番DB統合テスト：認証済み状態取得と開始日前回答の拒否を確認
+- フェーズ06 GitHub Pagesデプロイ：成功
 - GitHub Actions初回デプロイ：成功
 - 公開URL `https://yuzuran0902-crypto.github.io/wonderbound/`：表示確認済み
 - npm audit：既知の脆弱性0件
