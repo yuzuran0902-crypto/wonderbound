@@ -11,6 +11,7 @@ import { RaisingScreen } from './screens/RaisingScreen'
 import { StoryScreen } from './screens/StoryScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import { WorkshopScreen } from './screens/WorkshopScreen'
+import { useQuestState } from './quests/useQuestState'
 import type { ScreenId } from './types/navigation'
 import type { RoomState } from './types/room'
 
@@ -49,7 +50,7 @@ function AuthenticatedGame() {
 
   return (
     <RoomGate>
-      {(room) => <GameExperience onSignOut={signOut} room={room} />}
+      {(room) => <GameExperience onSignOut={signOut} room={room} userId={session.user.id} />}
     </RoomGate>
   )
 }
@@ -57,14 +58,16 @@ function AuthenticatedGame() {
 type GameExperienceProps = {
   onSignOut: () => Promise<void>
   room: RoomState
+  userId: string
 }
 
-function GameExperience({ onSignOut, room }: GameExperienceProps) {
+function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
   const [activeScreen, setActiveScreen] = useState<ScreenId>('home')
+  const journal = useQuestState(room.id, userId)
 
   const screens: Record<ScreenId, React.ReactNode> = {
-    home: <HomeScreen room={room} />,
-    journal: <JournalScreen />,
+    home: <HomeScreen level={journal.level} room={room} totalXp={journal.totalXp} />,
+    journal: <JournalScreen journal={journal} />,
     story: <StoryScreen />,
     raising: <RaisingScreen />,
     workshop: <WorkshopScreen />,

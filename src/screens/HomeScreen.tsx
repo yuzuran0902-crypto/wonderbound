@@ -3,7 +3,13 @@ import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import type { RoomState } from '../types/room'
 
-export function HomeScreen({ room }: { room: RoomState }) {
+type HomeScreenProps = {
+  level: number
+  room: RoomState
+  totalXp: number
+}
+
+export function HomeScreen({ level, room, totalXp }: HomeScreenProps) {
   const [hasCopied, setHasCopied] = useState(false)
   const partner = room.members.find((member) => member.role === 'member')
 
@@ -31,8 +37,8 @@ export function HomeScreen({ room }: { room: RoomState }) {
       </Panel>
       <div className="status-grid">
         <Panel title="冒険の記録">
-          <p className="status-value">準備中</p>
-          <p className="panel__note">レベルと進行状況は今後ここに表示されます。</p>
+          <p className="status-value">Lv. {level}</p>
+          <p className="panel__note">共有経験値 {totalXp} XP</p>
         </Panel>
         <Panel title="旅の仲間">
           <p className="status-value">{partner ? partner.displayName : 'もうひとりを待っています'}</p>
