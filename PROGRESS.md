@@ -90,6 +90,7 @@
 - フェーズ04 GitHub Pagesデプロイ：成功
 - フェーズ05単体テスト：7ファイル・16テスト成功
 - フェーズ05本番DBマイグレーション：成功
+- フェーズ05 GitHub Pagesデプロイ：成功
 - GitHub Actions初回デプロイ：成功
 - 公開URL `https://yuzuran0902-crypto.github.io/wonderbound/`：表示確認済み
 - npm audit：既知の脆弱性0件
