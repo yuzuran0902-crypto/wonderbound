@@ -114,6 +114,7 @@
 - フェーズ07単体テスト：9ファイル・24テスト成功
 - フェーズ07本番DB・Storageマイグレーション：成功
 - フェーズ07本番DB統合テスト：作品記録の登録・編集・削除と未来日拒否をトランザクション内で確認
+- フェーズ07 GitHub Pagesデプロイ：成功
 - GitHub Actions初回デプロイ：成功
 - 公開URL `https://yuzuran0902-crypto.github.io/wonderbound/`：表示確認済み
 - npm audit：既知の脆弱性0件
