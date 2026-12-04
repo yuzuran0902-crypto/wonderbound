@@ -45,12 +45,13 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
           data-backdrop={scene.backdrop}
           data-has-artwork={Boolean(sceneArtwork)}
           data-type={scene.type}
+          key={`art-${scene.id}`}
           style={sceneArtwork ? { backgroundImage: `url(${sceneArtwork})` } : undefined}
         >
           {scene.type === 'battle' ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : !sceneArtwork ? <span aria-hidden="true">✦</span> : null}
         </div>
 
-        <div className="story-script">
+        <div className="story-script" key={`script-${scene.id}`}>
           {scene.speaker ? <p className="story-script__speaker">{scene.speaker}</p> : null}
           <p className="story-script__text">{scene.text}</p>
 

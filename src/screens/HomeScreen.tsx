@@ -27,7 +27,11 @@ export function HomeScreen({ level, room, totalXp }: HomeScreenProps) {
         description="次の冒険へ向かう前に、ふたりの旅支度を整える場所。"
       />
       <Panel className="camp-scene">
-        <div className="camp-scene__moon" aria-hidden="true" />
+        <div
+          className="camp-scene__art"
+          style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/backgrounds/camp-night.png)` }}
+          aria-hidden="true"
+        />
         <div className="camp-scene__party" aria-hidden="true">
           <img className="camp-scene__hero camp-scene__hero--green" src={`${import.meta.env.BASE_URL}assets/characters/protagonist-green.png`} />
           <span className="camp-scene__fire" />
