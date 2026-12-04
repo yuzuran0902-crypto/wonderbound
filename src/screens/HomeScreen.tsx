@@ -29,9 +29,9 @@ export function HomeScreen({ level, room, totalXp }: HomeScreenProps) {
       <Panel className="camp-scene">
         <div className="camp-scene__moon" aria-hidden="true" />
         <div className="camp-scene__party" aria-hidden="true">
-          <span className="mini-traveler mini-traveler--green" />
+          <img className="camp-scene__hero camp-scene__hero--green" src={`${import.meta.env.BASE_URL}assets/characters/protagonist-green.png`} />
           <span className="camp-scene__fire" />
-          <span className="mini-traveler mini-traveler--blue" />
+          <img className="camp-scene__hero camp-scene__hero--blue" src={`${import.meta.env.BASE_URL}assets/characters/protagonist-blue.png`} />
         </div>
         <p className="camp-scene__caption">小さな火を囲んで、旅立ちの日を待っている。</p>
       </Panel>
