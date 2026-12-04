@@ -28,7 +28,7 @@ values
   ('opening_support_02', 'opening/opening-support-02.png', 'story', 'opening', null, null),
   ('opening_support_03', 'opening/opening-support-03.png', 'story', 'opening', null, null),
   ('region_01_hills_day', 'region-01/region-01-hills-day.png', 'story', 'region_01_event_01', null, null),
-  ('region_01_field_day', 'region-01/region-01-field-day.png', 'story', 'region_01_event_01', null, null),
+  ('region_01_field_day', 'region-01/region-01-field-day.png', 'story', 'region_01_event_03', null, null),
   ('region_01_npc_01', 'region-01/region-01-npc-01.png', 'story', 'region_01_event_01', null, null),
   ('region_01_npc_02', 'region-01/region-01-npc-02.png', 'story', 'region_01_event_01', null, null),
   ('region_01_encounter_01', 'region-01/region-01-encounter-01.png', 'story', 'region_01_event_03', null, null),
