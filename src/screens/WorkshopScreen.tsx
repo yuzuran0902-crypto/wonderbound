@@ -4,6 +4,7 @@ import { ScreenHeader } from '../components/ScreenHeader'
 import { getJapanDateKey } from '../config/story'
 import { getWeaponStage, getWeaponStageNames, MAX_WEAPON_STAGE } from '../config/workshop'
 import type { useWorkshopState } from '../workshop/useWorkshopState'
+import { getWeaponArtworkPath, type WeaponArtworkType } from '../workshop/weaponArtwork'
 import type { CraftRecord, CraftRecordInput } from '../types/workshop'
 
 type WorkshopController = ReturnType<typeof useWorkshopState>
@@ -74,12 +75,21 @@ function WeaponCard({ color, name, owner, stage, type }: {
   name: string
   owner: string
   stage: number
-  type: 'sword' | 'staff'
+  type: WeaponArtworkType
 }) {
+  const [artworkFailed, setArtworkFailed] = useState(false)
+  const artworkUrl = `${import.meta.env.BASE_URL}${getWeaponArtworkPath(type)}`
+
   return (
     <Panel className={`weapon-card weapon-card--${color}`}>
       <span className={`weapon-aura weapon-aura--${color}`} data-stage={stage} aria-hidden="true" />
-      <span className={`weapon-icon weapon-icon--${type}`} data-stage={stage} aria-hidden="true" />
+      {artworkFailed ? (
+        <span className={`weapon-icon weapon-icon--${type}`} data-stage={stage} aria-hidden="true" />
+      ) : (
+        <span className={`weapon-artwork weapon-artwork--${type}`} data-stage={stage} aria-hidden="true">
+          <img alt="" onError={() => setArtworkFailed(true)} src={artworkUrl} />
+        </span>
+      )}
       <p className="weapon-card__owner">{owner}</p>
       <h2>{name}</h2>
       <p className="panel__note">進化段階 {stage}</p>

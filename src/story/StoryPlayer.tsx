@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getPrivateArtworkUrl } from '../data/artworkService'
 import type { StoryEventContent, StoryOption } from '../types/story'
+import { getBattleEffectPaths } from './battleEffects'
 import { getStoryArtwork } from './storyArtwork'
 
 export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
@@ -28,6 +29,7 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
   const currentPrivateArtwork = privateArtwork?.key === artworkKey ? privateArtwork : undefined
   const backgroundUrl = currentPrivateArtwork?.background ?? publicBackgroundUrl
   const characterUrls = [...publicCharacterUrls, ...(currentPrivateArtwork?.characters ?? [])]
+  const battleEffectPaths = scene?.type === 'battle' ? getBattleEffectPaths(content.eventKey, sceneIndex) : []
 
   useEffect(() => {
     let active = true
@@ -94,6 +96,19 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
           {characterUrls.length > 0 ? (
             <div className="story-scene__characters" aria-hidden="true" data-count={characterUrls.length}>
               {characterUrls.map(({ url, role }) => <img alt="" data-role={role} key={url} src={url} />)}
+            </div>
+          ) : null}
+          {scene.type === 'battle' ? (
+            <div className="story-battle-effects" aria-hidden="true">
+              {battleEffectPaths.map((path, index) => (
+                <img
+                  alt=""
+                  data-slot={index + 1}
+                  key={path}
+                  onError={(event) => { event.currentTarget.hidden = true }}
+                  src={publicUrl(path)}
+                />
+              ))}
             </div>
           ) : null}
           {scene.type === 'battle' && !characterUrls.some((item) => item.role === 'encounter') ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : !backgroundUrl ? <span aria-hidden="true">✦</span> : null}

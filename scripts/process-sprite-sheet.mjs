@@ -76,12 +76,15 @@ for (let row = 0; row < rows; row += 1) {
     if (existsSync(output) && !flags.has('--force')) fail(`refusing to overwrite ${output}; pass --force to replace it`)
     if (existsSync(output)) rmSync(output)
 
-    let pipeline = sharp(input).extract({
+    // Materialize the cell before trimming so libvips cannot reorder trim ahead
+    // of extract for fractional grids such as 1774px / 4 columns.
+    const cell = await sharp(input).extract({
       left,
       top,
       width: cropWidth,
       height: cropHeight,
-    })
+    }).png().toBuffer()
+    let pipeline = sharp(cell)
     if (flags.has('--trim-alpha')) {
       if (!source.hasAlpha) fail('--trim-alpha requires a source with an alpha channel')
       pipeline = pipeline.trim({ background: { r: 0, g: 0, b: 0, alpha: 0 } })
@@ -89,14 +92,15 @@ for (let row = 0; row < rows; row += 1) {
     if (maxSize) {
       pipeline = pipeline.resize({ width: maxSize, height: maxSize, fit: 'inside', withoutEnlargement: true })
     }
-    await pipeline.png({ compressionLevel: 9, palette: false }).toFile(output)
     if (alphaThreshold !== null) {
       if (!source.hasAlpha) fail('--alpha-threshold requires a source with an alpha channel')
-      const { data, info } = await sharp(output).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+      const { data, info } = await pipeline.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
       for (let offset = 3; offset < data.length; offset += info.channels) {
         if (data[offset] < alphaThreshold) data[offset] = 0
       }
       await sharp(data, { raw: info }).png({ compressionLevel: 9, palette: false }).toFile(output)
+    } else {
+      await pipeline.png({ compressionLevel: 9, palette: false }).toFile(output)
     }
 
     const processedMetadata = await sharp(output).metadata()

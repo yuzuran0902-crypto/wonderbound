@@ -808,6 +808,30 @@ button:focus-visible {
 .story-scene__battle i:last-child { background: #486b79; }
 .story-scene__battle b { color: #f0d981; font-size: 1.8rem; text-shadow: 0 0 1rem #f0d981; }
 
+.story-battle-effects { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
+.story-battle-effects img { position: absolute; width: clamp(4.5rem, 24vw, 8.5rem); max-width: 38%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 0.5rem rgb(238 211 134 / 32%)); opacity: 0; }
+.story-battle-effects img[data-slot='1'] { top: 18%; left: 7%; animation: battle-effect-primary 900ms ease-out 80ms forwards; }
+.story-battle-effects img[data-slot='2'] { top: 34%; right: 8%; animation: battle-effect-impact 820ms ease-out 190ms forwards; }
+.story-battle-effects img[data-slot='3'] { top: 7%; left: 42%; width: clamp(3.6rem, 18vw, 6.5rem); animation: battle-effect-accent 960ms ease-out 300ms forwards; }
+
+@keyframes battle-effect-primary {
+  from { opacity: 0; transform: translate(-1rem, 0.7rem) scale(0.58) rotate(-10deg); }
+  55% { opacity: 1; }
+  to { opacity: 0.64; transform: translate(0.3rem, -0.2rem) scale(0.94) rotate(-2deg); }
+}
+
+@keyframes battle-effect-impact {
+  from { opacity: 0; transform: scale(0.45) rotate(8deg); }
+  55% { opacity: 0.95; transform: scale(1.05) rotate(0deg); }
+  to { opacity: 0.58; transform: scale(0.9); }
+}
+
+@keyframes battle-effect-accent {
+  from { opacity: 0; transform: translateY(0.7rem) scale(0.55); }
+  60% { opacity: 0.9; }
+  to { opacity: 0.5; transform: translateY(0) scale(0.86); }
+}
+
 @keyframes character-arrive {
   from { opacity: 0; transform: translateY(0.5rem); }
   to { opacity: 1; transform: translateY(0); }
@@ -983,6 +1007,33 @@ button:focus-visible {
 .weapon-aura[data-stage='5'] { box-shadow: 0 0 1.5rem currentColor, inset 0 0 1rem currentColor; opacity: 0.7; }
 .weapon-aura[data-stage='6'] { box-shadow: 0 0 1.8rem currentColor, inset 0 0 1.2rem currentColor; opacity: 0.8; }
 .weapon-aura[data-stage='7'] { box-shadow: 0 0 2.2rem currentColor, inset 0 0 1.4rem currentColor; opacity: 0.9; }
+
+.weapon-artwork {
+  --weapon-scale: 0.92;
+  --weapon-glow: rgb(216 194 116 / 24%);
+  position: absolute;
+  z-index: 1;
+  top: 0.55rem;
+  left: 50%;
+  display: grid;
+  width: 5.8rem;
+  height: 5.8rem;
+  place-items: center;
+  transform: translateX(-50%);
+  animation: weapon-float 3.2s ease-in-out infinite;
+}
+
+.weapon-artwork img { width: auto; max-width: 4.8rem; height: 5.35rem; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 0.25rem var(--weapon-glow)); transform: scale(var(--weapon-scale)); }
+.weapon-artwork[data-stage='2'] { --weapon-scale: 0.95; --weapon-glow: rgb(216 194 116 / 35%); }
+.weapon-artwork[data-stage='3'] { --weapon-scale: 0.98; --weapon-glow: rgb(216 194 116 / 44%); }
+.weapon-artwork[data-stage='4'] { --weapon-scale: 1.01; --weapon-glow: rgb(228 204 121 / 52%); }
+.weapon-artwork[data-stage='5'] { --weapon-scale: 1.04; --weapon-glow: rgb(234 213 129 / 60%); }
+.weapon-artwork[data-stage='6'] { --weapon-scale: 1.07; --weapon-glow: rgb(240 220 140 / 70%); }
+.weapon-artwork[data-stage='7'] { --weapon-scale: 1.1; --weapon-glow: rgb(243 223 141 / 82%); }
+
+@keyframes weapon-float {
+  50% { transform: translate(-50%, -0.14rem); }
+}
 
 .weapon-icon {
   position: absolute;
@@ -1417,5 +1468,6 @@ button:focus-visible {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
