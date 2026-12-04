@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getStoryArtworkUrl } from '../data/storyService'
+import { getPrivateArtworkUrl } from '../data/artworkService'
 import type { StoryEventContent, StoryOption } from '../types/story'
 import { getStoryArtwork } from './storyArtwork'
 
@@ -19,8 +19,12 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
   const artworkKey = `${content.eventKey}:${sceneIndex}`
   const publicUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`
   const publicBackgroundUrl = artwork.background?.publicPath ? publicUrl(artwork.background.publicPath) : undefined
-  const publicCharacterUrls = artwork.characters.flatMap((item) => item.publicPath ? [publicUrl(item.publicPath)] : [])
-  const [privateArtwork, setPrivateArtwork] = useState<{ key: string; background?: string; characters: string[] }>()
+  const publicCharacterUrls = artwork.characters.flatMap((item) => item.publicPath ? [{ url: publicUrl(item.publicPath), role: item.role ?? 'character' }] : [])
+  const [privateArtwork, setPrivateArtwork] = useState<{
+    key: string
+    background?: string
+    characters: Array<{ url: string; role: 'character' | 'encounter' | 'prop' }>
+  }>()
   const currentPrivateArtwork = privateArtwork?.key === artworkKey ? privateArtwork : undefined
   const backgroundUrl = currentPrivateArtwork?.background ?? publicBackgroundUrl
   const characterUrls = [...publicCharacterUrls, ...(currentPrivateArtwork?.characters ?? [])]
@@ -34,11 +38,19 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
     async function loadPrivateArtwork() {
       try {
         const [privateBackground, privateCharacters] = await Promise.all([
-          privateBackgroundPath ? getStoryArtworkUrl(privateBackgroundPath) : undefined,
-          Promise.all(privateCharacterPaths.map(getStoryArtworkUrl)),
+          privateBackgroundPath ? getPrivateArtworkUrl(privateBackgroundPath).catch(() => undefined) : undefined,
+          Promise.all(artwork.characters.flatMap((item) => item.privatePath ? [
+            getPrivateArtworkUrl(item.privatePath)
+              .then((url) => ({ url, role: item.role ?? 'character' as const }))
+              .catch(() => null),
+          ] : [])),
         ])
         if (!active) return
-        setPrivateArtwork({ key: artworkKey, background: privateBackground, characters: privateCharacters })
+        setPrivateArtwork({
+          key: artworkKey,
+          background: privateBackground,
+          characters: privateCharacters.filter((item): item is NonNullable<typeof item> => item !== null),
+        })
       } catch {
         // Keep the public image or CSS fallback when a private asset is unavailable.
       }
@@ -81,10 +93,10 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
         >
           {characterUrls.length > 0 ? (
             <div className="story-scene__characters" aria-hidden="true" data-count={characterUrls.length}>
-              {characterUrls.map((url) => <img alt="" key={url} src={url} />)}
+              {characterUrls.map(({ url, role }) => <img alt="" data-role={role} key={url} src={url} />)}
             </div>
           ) : null}
-          {scene.type === 'battle' ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : !backgroundUrl ? <span aria-hidden="true">✦</span> : null}
+          {scene.type === 'battle' && !characterUrls.some((item) => item.role === 'encounter') ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : !backgroundUrl ? <span aria-hidden="true">✦</span> : null}
         </div>
 
         <div className="story-script" key={`script-${scene.id}`}>

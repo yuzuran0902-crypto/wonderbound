@@ -789,6 +789,8 @@ button:focus-visible {
 .story-scene__characters { position: absolute; z-index: 2; right: 4%; bottom: 0; left: 4%; display: flex; height: 96%; align-items: flex-end; justify-content: center; gap: clamp(0.1rem, 1vw, 0.75rem); pointer-events: none; }
 .story-scene__characters img { width: auto; max-width: 43%; height: 88%; object-fit: contain; object-position: center bottom; image-rendering: pixelated; filter: drop-shadow(0 0.45rem 0.35rem rgb(4 12 18 / 45%)); animation: character-arrive 260ms ease-out both; }
 .story-scene__characters[data-count='3'] img { max-width: 31%; height: 76%; }
+.story-scene__characters img[data-role='encounter'] { max-width: 70%; height: 92%; }
+.story-scene__characters img[data-role='prop'] { max-width: 55%; height: 76%; }
 .story-scene__characters img:nth-child(2) { animation-delay: 45ms; }
 .story-scene__characters img:nth-child(3) { animation-delay: 90ms; }
 .story-scene > span { position: relative; z-index: 1; font-size: 2.4rem; text-shadow: 0 0 1.3rem currentColor; }
@@ -899,6 +901,7 @@ button:focus-visible {
 .monster-figure__body::before { left: 0.65rem; }
 .monster-figure__body::after { right: 0.65rem; transform: scaleX(-1) rotate(-18deg); }
 .monster-figure__body i { width: 0.42rem; height: 0.55rem; border-radius: 50%; background: #172c25; box-shadow: 0 1px #dce7ce; }
+.monster-figure__image { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0.35rem 0.25rem rgb(4 14 11 / 32%)); animation: companion-breathe 2.8s ease-in-out infinite; }
 .monster-figure__shadow { position: absolute; bottom: 0.65rem; width: 4.8rem; height: 0.7rem; border-radius: 50%; background: rgb(4 14 11 / 35%); }
 .monster-figure[data-stage='0'] .monster-figure__body { width: 2.9rem; height: 4rem; border-radius: 50% 50% 45% 45%; background: radial-gradient(circle at 65% 35%, #79958b 0 5%, transparent 6%), radial-gradient(circle at 38% 62%, #79958b 0 6%, transparent 7%), #d9d2ae; }
 .monster-figure[data-stage='0'] .monster-figure__body::before,
@@ -911,6 +914,11 @@ button:focus-visible {
 .monster-figure[data-stage='5'] .monster-figure__body { width: 4.2rem; height: 3.9rem; }
 .monster-figure[data-stage='6'] .monster-figure__body { width: 4.45rem; height: 4.1rem; }
 .monster-figure[data-stage='7'] .monster-figure__body { width: 4.65rem; height: 4.3rem; }
+
+@keyframes companion-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.16rem); }
+}
 
 .growth-meter { width: 100%; height: 0.42rem; margin: 0.65rem 0; overflow: hidden; border-radius: 999px; background: #10221b; }
 .growth-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6e9a73, #d5bd69); }

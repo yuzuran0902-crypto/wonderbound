@@ -40,12 +40,14 @@ const columns = integer(values.get('--columns'), '--columns')
 const rows = integer(values.get('--rows'), '--rows')
 const names = (values.get('--names') ?? '').split(',').map((name) => name.trim()).filter(Boolean)
 const maxSize = values.has('--max-size') ? integer(values.get('--max-size'), '--max-size') : null
+const alphaThreshold = values.has('--alpha-threshold') ? integer(values.get('--alpha-threshold'), '--alpha-threshold') : null
 
 if (!values.get('--input') || !existsSync(input)) fail(`input does not exist: ${input}`)
 if (!values.get('--output-dir')) fail('--output-dir is required')
 if (names.length !== columns * rows) fail(`--names needs exactly ${columns * rows} comma-separated values`)
 if (names.some((name) => basename(name) !== name || extname(name) !== '.png')) fail('every output name must be a plain .png filename')
 if (new Set(names).size !== names.length) fail('output names must be unique')
+if (alphaThreshold !== null && alphaThreshold > 255) fail('--alpha-threshold must be between 1 and 255')
 
 const sourceMetadata = await sharp(input).metadata()
 const source = {
@@ -54,9 +56,6 @@ const source = {
   hasAlpha: sourceMetadata.hasAlpha,
 }
 if (!source.width || !source.height) fail(`could not read image metadata: ${input}`)
-if (source.width % columns !== 0 || source.height % rows !== 0) {
-  fail(`source ${source.width}x${source.height} is not divisible by ${columns}x${rows}`)
-}
 if (flags.has('--require-alpha') && !source.hasAlpha) fail('source sheet does not contain an alpha channel')
 
 const cellWidth = source.width / columns
@@ -68,14 +67,20 @@ for (let row = 0; row < rows; row += 1) {
   for (let column = 0; column < columns; column += 1) {
     const index = row * columns + column
     const output = join(outputDir, names[index])
+    const left = Math.round(column * cellWidth)
+    const top = Math.round(row * cellHeight)
+    const right = Math.round((column + 1) * cellWidth)
+    const bottom = Math.round((row + 1) * cellHeight)
+    const cropWidth = right - left
+    const cropHeight = bottom - top
     if (existsSync(output) && !flags.has('--force')) fail(`refusing to overwrite ${output}; pass --force to replace it`)
     if (existsSync(output)) rmSync(output)
 
     let pipeline = sharp(input).extract({
-      left: column * cellWidth,
-      top: row * cellHeight,
-      width: cellWidth,
-      height: cellHeight,
+      left,
+      top,
+      width: cropWidth,
+      height: cropHeight,
     })
     if (flags.has('--trim-alpha')) {
       if (!source.hasAlpha) fail('--trim-alpha requires a source with an alpha channel')
@@ -85,6 +90,14 @@ for (let row = 0; row < rows; row += 1) {
       pipeline = pipeline.resize({ width: maxSize, height: maxSize, fit: 'inside', withoutEnlargement: true })
     }
     await pipeline.png({ compressionLevel: 9, palette: false }).toFile(output)
+    if (alphaThreshold !== null) {
+      if (!source.hasAlpha) fail('--alpha-threshold requires a source with an alpha channel')
+      const { data, info } = await sharp(output).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+      for (let offset = 3; offset < data.length; offset += info.channels) {
+        if (data[offset] < alphaThreshold) data[offset] = 0
+      }
+      await sharp(data, { raw: info }).png({ compressionLevel: 9, palette: false }).toFile(output)
+    }
 
     const processedMetadata = await sharp(output).metadata()
     const processed = {
@@ -97,6 +110,10 @@ for (let row = 0; row < rows; row += 1) {
       name: names[index],
       row,
       column,
+      sourceX: left,
+      sourceY: top,
+      sourceWidth: cropWidth,
+      sourceHeight: cropHeight,
       width: processed.width,
       height: processed.height,
       hasAlpha: processed.hasAlpha,

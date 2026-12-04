@@ -25,9 +25,20 @@ describe('getStoryArtwork', () => {
   })
 
   it('uses private region artwork only for the first region', () => {
-    const first = getStoryArtwork(content('region_01_event_03', 'region'), 0)
+    const first = getStoryArtwork(content('region_01_event_03', 'region'), 1)
     const later = getStoryArtwork(content('region_02_event_01', 'region'), 0)
     expect(first.background?.privatePath).toBe('region-01/region-01-field-day.png')
+    expect(first.characters).toEqual([
+      { privatePath: 'region-01/region-01-encounter-01.png', role: 'encounter' },
+    ])
     expect(later).toEqual({ characters: [] })
+  })
+
+  it('maps first-region dialogue and prop scenes without exposing later regions', () => {
+    expect(getStoryArtwork(content('region_01_event_01', 'region'), 1).characters[0]).toEqual({
+      privatePath: 'region-01/region-01-npc-01.png',
+      role: 'character',
+    })
+    expect(getStoryArtwork(content('region_01_event_02', 'region'), 2).characters[0]?.role).toBe('prop')
   })
 })

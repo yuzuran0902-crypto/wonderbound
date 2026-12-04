@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import {
@@ -11,6 +11,8 @@ import {
   MONSTERS,
 } from '../config/raising'
 import { formatRegionUnlockDate, getJapanDateKey } from '../config/story'
+import { getPrivateArtworkUrl } from '../data/artworkService'
+import { getMonsterArtworkPath } from '../raising/monsterArtwork'
 import type { useRaisingState } from '../raising/useRaisingState'
 
 type RaisingController = ReturnType<typeof useRaisingState>
@@ -26,6 +28,9 @@ export function RaisingScreen({ partnerName, raising }: { partnerName: string; r
   const selectedAnswer = raising.answers.find((answer) => answer.questionDate === selectedDate)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const draft = drafts[selectedDate] ?? selectedAnswer?.myAnswer ?? ''
+  const stage = activeMonster ? getMonsterGrowthStage(activeMonster, raising.answers) : 0
+  const artworkPath = activeMonster ? getMonsterArtworkPath(activeMonster.index, stage) : undefined
+  const artworkUrl = usePrivateArtworkUrl(artworkPath)
 
   if (!activeMonster) {
     return (
@@ -48,7 +53,6 @@ export function RaisingScreen({ partnerName, raising }: { partnerName: string; r
     )
   }
 
-  const stage = getMonsterGrowthStage(activeMonster, raising.answers)
   const pairedCount = getPairedAnswerCount(activeMonster, raising.answers)
   const canSubmit = draft.trim().length > 0 && draft.trim().length <= 500 && !raising.isSaving
 
@@ -71,7 +75,7 @@ export function RaisingScreen({ partnerName, raising }: { partnerName: string; r
       />
 
       <Panel className="raising-panel">
-        <MonsterFigure stage={stage} />
+        <MonsterFigure artworkUrl={artworkUrl} stage={stage} />
         <div>
           <p className="raising-panel__label">{activeMonster.label}</p>
           <p className="raising-panel__date">成長段階 {stage} / 8</p>
@@ -132,10 +136,31 @@ export function RaisingScreen({ partnerName, raising }: { partnerName: string; r
   )
 }
 
-function MonsterFigure({ stage }: { stage: number }) {
+function usePrivateArtworkUrl(path: string | undefined) {
+  const [resolved, setResolved] = useState<{ path: string; url: string }>()
+
+  useEffect(() => {
+    if (!path) return
+    let active = true
+    void getPrivateArtworkUrl(path)
+      .then((url) => {
+        if (active) setResolved({ path, url })
+      })
+      .catch(() => {
+        // Keep the existing CSS figure when the private image is unavailable.
+      })
+    return () => { active = false }
+  }, [path])
+
+  return resolved && resolved.path === path ? resolved.url : undefined
+}
+
+function MonsterFigure({ stage, artworkUrl }: { stage: number; artworkUrl?: string }) {
   return (
     <div aria-label={stage === 0 ? 'まだ眠っている卵' : `成長段階${stage}の仲間`} className="monster-figure" data-stage={stage} role="img">
-      <span className="monster-figure__body"><i /><i /></span>
+      {artworkUrl
+        ? <img alt="" className="monster-figure__image" src={artworkUrl} />
+        : <span className="monster-figure__body"><i /><i /></span>}
       <span className="monster-figure__shadow" />
     </div>
   )
