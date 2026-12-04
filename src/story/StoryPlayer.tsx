@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { getStoryArtworkUrl } from '../data/storyService'
 import type { StoryEventContent, StoryOption } from '../types/story'
+import { getStoryArtwork } from './storyArtwork'
 
 export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
   content: StoryEventContent
@@ -13,9 +15,38 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
   const scene = content.scenes[sceneIndex]
   const isLastScene = sceneIndex === content.scenes.length - 1
   const selectedOption = scene?.options?.find((option) => option.id === choiceKey) ?? null
-  const sceneArtwork = content.kind === 'opening' && sceneIndex === 0
-    ? `${import.meta.env.BASE_URL}assets/backgrounds/opening-village-night.png`
-    : undefined
+  const artwork = useMemo(() => getStoryArtwork(content, sceneIndex), [content, sceneIndex])
+  const artworkKey = `${content.eventKey}:${sceneIndex}`
+  const publicUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`
+  const publicBackgroundUrl = artwork.background?.publicPath ? publicUrl(artwork.background.publicPath) : undefined
+  const publicCharacterUrls = artwork.characters.flatMap((item) => item.publicPath ? [publicUrl(item.publicPath)] : [])
+  const [privateArtwork, setPrivateArtwork] = useState<{ key: string; background?: string; characters: string[] }>()
+  const currentPrivateArtwork = privateArtwork?.key === artworkKey ? privateArtwork : undefined
+  const backgroundUrl = currentPrivateArtwork?.background ?? publicBackgroundUrl
+  const characterUrls = [...publicCharacterUrls, ...(currentPrivateArtwork?.characters ?? [])]
+
+  useEffect(() => {
+    let active = true
+    const privateBackgroundPath = artwork.background?.privatePath
+    const privateCharacterPaths = artwork.characters.flatMap((item) => item.privatePath ? [item.privatePath] : [])
+    if (!privateBackgroundPath && privateCharacterPaths.length === 0) return () => { active = false }
+
+    async function loadPrivateArtwork() {
+      try {
+        const [privateBackground, privateCharacters] = await Promise.all([
+          privateBackgroundPath ? getStoryArtworkUrl(privateBackgroundPath) : undefined,
+          Promise.all(privateCharacterPaths.map(getStoryArtworkUrl)),
+        ])
+        if (!active) return
+        setPrivateArtwork({ key: artworkKey, background: privateBackground, characters: privateCharacters })
+      } catch {
+        // Keep the public image or CSS fallback when a private asset is unavailable.
+      }
+    }
+
+    void loadPrivateArtwork()
+    return () => { active = false }
+  }, [artwork, artworkKey])
 
   async function choose(option: StoryOption) {
     setIsChoosing(true)
@@ -43,12 +74,17 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
         <div
           className="story-scene"
           data-backdrop={scene.backdrop}
-          data-has-artwork={Boolean(sceneArtwork)}
+          data-has-artwork={Boolean(backgroundUrl)}
           data-type={scene.type}
           key={`art-${scene.id}`}
-          style={sceneArtwork ? { backgroundImage: `url(${sceneArtwork})` } : undefined}
+          style={backgroundUrl ? { backgroundImage: `url(${backgroundUrl})` } : undefined}
         >
-          {scene.type === 'battle' ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : !sceneArtwork ? <span aria-hidden="true">✦</span> : null}
+          {characterUrls.length > 0 ? (
+            <div className="story-scene__characters" aria-hidden="true" data-count={characterUrls.length}>
+              {characterUrls.map((url) => <img alt="" key={url} src={url} />)}
+            </div>
+          ) : null}
+          {scene.type === 'battle' ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : !backgroundUrl ? <span aria-hidden="true">✦</span> : null}
         </div>
 
         <div className="story-script" key={`script-${scene.id}`}>

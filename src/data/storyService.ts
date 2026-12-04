@@ -71,6 +71,12 @@ export async function getOpeningPreview(roomId: string): Promise<StoryEventConte
   return parseStoryEventContent(data)
 }
 
+export async function getStoryArtworkUrl(path: string): Promise<string> {
+  const { data, error } = await getClient().storage.from('story-artwork').createSignedUrl(path, 60 * 60)
+  if (error) throw error
+  return data.signedUrl
+}
+
 export async function saveStoryChoice(roomId: string, eventKey: string, choiceKey: string) {
   const { data, error } = await getClient().rpc('save_story_choice', {
     p_room_id: roomId,

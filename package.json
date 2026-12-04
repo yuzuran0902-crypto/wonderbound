@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "assets:split": "node scripts/process-sprite-sheet.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
@@ -26,6 +27,7 @@
     "eslint-plugin-react-hooks": "latest",
     "eslint-plugin-react-refresh": "latest",
     "globals": "latest",
+    "sharp": "^0.35.6",
     "typescript": "latest",
     "typescript-eslint": "latest",
     "vite": "latest",

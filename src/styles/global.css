@@ -786,6 +786,11 @@ button:focus-visible {
 .story-scene[data-has-artwork='true'] { background-position: center; background-size: cover; image-rendering: pixelated; }
 .story-scene[data-has-artwork='true']::before { display: none; }
 .story-scene[data-has-artwork='true']::after { inset: 0; background: linear-gradient(180deg, rgb(4 12 25 / 4%), rgb(4 12 25 / 32%)); opacity: 1; }
+.story-scene__characters { position: absolute; z-index: 2; right: 4%; bottom: 0; left: 4%; display: flex; height: 96%; align-items: flex-end; justify-content: center; gap: clamp(0.1rem, 1vw, 0.75rem); pointer-events: none; }
+.story-scene__characters img { width: auto; max-width: 43%; height: 88%; object-fit: contain; object-position: center bottom; image-rendering: pixelated; filter: drop-shadow(0 0.45rem 0.35rem rgb(4 12 18 / 45%)); animation: character-arrive 260ms ease-out both; }
+.story-scene__characters[data-count='3'] img { max-width: 31%; height: 76%; }
+.story-scene__characters img:nth-child(2) { animation-delay: 45ms; }
+.story-scene__characters img:nth-child(3) { animation-delay: 90ms; }
 .story-scene > span { position: relative; z-index: 1; font-size: 2.4rem; text-shadow: 0 0 1.3rem currentColor; }
 .story-scene[data-backdrop='village'] { background: linear-gradient(180deg, #263e4b 0 60%, #334934 61%); }
 .story-scene[data-backdrop='city'] { background: linear-gradient(180deg, #4d594e 0 50%, #6b5739 51%); }
@@ -800,6 +805,11 @@ button:focus-visible {
 .story-scene__battle i { width: 2.5rem; height: 3.6rem; border-radius: 50% 50% 30% 30%; background: #5d8265; box-shadow: inset -0.4rem 0 rgb(0 0 0 / 18%); }
 .story-scene__battle i:last-child { background: #486b79; }
 .story-scene__battle b { color: #f0d981; font-size: 1.8rem; text-shadow: 0 0 1rem #f0d981; }
+
+@keyframes character-arrive {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 .story-script { min-height: 0; padding: 1.1rem 1.15rem; overflow-y: auto; animation: scene-reveal 240ms ease-out both; }
 .story-script__speaker { margin: 0 0 0.45rem; color: #d2b968; font-size: 0.74rem; letter-spacing: 0.08em; }

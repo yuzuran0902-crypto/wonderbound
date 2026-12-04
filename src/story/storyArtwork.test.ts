@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import type { StoryEventContent } from '../types/story'
+import { getStoryArtwork } from './storyArtwork'
+
+function content(eventKey: string, kind: StoryEventContent['kind'] = 'opening'): StoryEventContent {
+  return {
+    eventKey,
+    kind,
+    regionLabel: null,
+    title: 'test',
+    scenes: [{ id: 'one', type: 'narration', text: 'test', backdrop: 'night' }],
+  }
+}
+
+describe('getStoryArtwork', () => {
+  it('keeps the approved opening preview artwork public', () => {
+    expect(getStoryArtwork(content('opening-preview'), 0).background?.publicPath).toBe('assets/backgrounds/opening-village-night.png')
+  })
+
+  it('uses private paths for unreleased opening artwork', () => {
+    const artwork = getStoryArtwork(content('opening'), 3)
+    expect(artwork.background?.privatePath).toBe('opening/opening-hill-night.png')
+    expect(artwork.characters).toHaveLength(3)
+    expect(artwork.characters.every((item) => item.privatePath?.startsWith('opening/'))).toBe(true)
+  })
+
+  it('uses private region artwork only for the first region', () => {
+    const first = getStoryArtwork(content('region_01_event_03', 'region'), 0)
+    const later = getStoryArtwork(content('region_02_event_01', 'region'), 0)
+    expect(first.background?.privatePath).toBe('region-01/region-01-field-day.png')
+    expect(later).toEqual({ characters: [] })
+  })
+})
