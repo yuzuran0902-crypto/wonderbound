@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  getOpeningPreview,
   getStoryState,
   openStoryEvent,
   saveStoryChoice,
@@ -12,14 +13,19 @@ export function useStoryProgress(roomId: string) {
   const [progress, setProgress] = useState<StoryEventProgress[]>([])
   const [catalog, setCatalog] = useState<StoryCatalogEntry[]>([])
   const [choices, setChoices] = useState<StoryChoiceRecord[]>([])
+  const [preview, setPreview] = useState<StoryEventContent | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const state = await getStoryState(roomId)
+      const [state, openingPreview] = await Promise.all([
+        getStoryState(roomId),
+        getOpeningPreview(roomId).catch(() => null),
+      ])
       setProgress(state.progress)
       setCatalog(state.catalog)
       setChoices(state.choices)
+      setPreview(openingPreview)
       setError(null)
     } catch {
       setError('物語の記録を読み込めませんでした。')
@@ -60,5 +66,5 @@ export function useStoryProgress(roomId: string) {
     }
   }
 
-  return { catalog, choices, error, progress, openEvent, choose }
+  return { catalog, choices, error, preview, progress, openEvent, choose }
 }

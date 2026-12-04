@@ -51,6 +51,12 @@ export function StoryScreen({ level, story }: { level: number; story: StoryContr
           <strong>{opening.eventTitle}</strong>
           <small>{viewedEventKeys.has(opening.eventKey) ? 'もう一度見る' : '物語をはじめる'} ▶</small>
         </button>
+      ) : story.preview ? (
+        <button className="story-special story-special--preview" disabled={isOpening} onClick={() => setActiveContent(story.preview!)} type="button">
+          <span>OPENING PREVIEW</span>
+          <strong>{story.preview.title}</strong>
+          <small>最初の場面を見る ▶</small>
+        </button>
       ) : null}
 
       <Panel className="world-map">

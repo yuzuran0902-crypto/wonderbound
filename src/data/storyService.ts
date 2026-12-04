@@ -65,6 +65,12 @@ export async function openStoryEvent(roomId: string, eventKey: string): Promise<
   return parseStoryEventContent(data)
 }
 
+export async function getOpeningPreview(roomId: string): Promise<StoryEventContent> {
+  const { data, error } = await getClient().rpc('get_opening_preview', { p_room_id: roomId })
+  if (error) throw error
+  return parseStoryEventContent(data)
+}
+
 export async function saveStoryChoice(roomId: string, eventKey: string, choiceKey: string) {
   const { data, error } = await getClient().rpc('save_story_choice', {
     p_room_id: roomId,

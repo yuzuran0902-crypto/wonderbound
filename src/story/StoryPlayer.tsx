@@ -13,6 +13,9 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
   const scene = content.scenes[sceneIndex]
   const isLastScene = sceneIndex === content.scenes.length - 1
   const selectedOption = scene?.options?.find((option) => option.id === choiceKey) ?? null
+  const sceneArtwork = content.kind === 'opening' && sceneIndex === 0
+    ? `${import.meta.env.BASE_URL}assets/backgrounds/opening-village-night.png`
+    : undefined
 
   async function choose(option: StoryOption) {
     setIsChoosing(true)
@@ -37,8 +40,14 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
           <button aria-label="物語を閉じる" onClick={onClose} type="button">×</button>
         </header>
 
-        <div className="story-scene" data-backdrop={scene.backdrop} data-type={scene.type}>
-          {scene.type === 'battle' ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : <span aria-hidden="true">✦</span>}
+        <div
+          className="story-scene"
+          data-backdrop={scene.backdrop}
+          data-has-artwork={Boolean(sceneArtwork)}
+          data-type={scene.type}
+          style={sceneArtwork ? { backgroundImage: `url(${sceneArtwork})` } : undefined}
+        >
+          {scene.type === 'battle' ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : !sceneArtwork ? <span aria-hidden="true">✦</span> : null}
         </div>
 
         <div className="story-script">
