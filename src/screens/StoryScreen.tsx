@@ -3,6 +3,7 @@ import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { formatRegionUnlockDate, isRegionDateUnlocked, REGIONS } from '../config/story'
 import { StoryPlayer } from '../story/StoryPlayer'
+import { getWorldMapArtworkUrl } from '../story/worldMapArtwork'
 import type { useStoryProgress } from '../story/useStoryProgress'
 import type { StoryEventContent } from '../types/story'
 import type { StoryEventConfig } from '../config/story'
@@ -60,6 +61,14 @@ export function StoryScreen({ level, story }: { level: number; story: StoryContr
       ) : null}
 
       <Panel className="world-map">
+        <img
+          alt=""
+          aria-hidden="true"
+          className="world-map__artwork"
+          draggable="false"
+          onError={(event) => { event.currentTarget.hidden = true }}
+          src={getWorldMapArtworkUrl()}
+        />
         <div className="world-map__route" aria-hidden="true" />
         <div className="world-map__regions">
           {REGIONS.map((region) => {
@@ -69,6 +78,7 @@ export function StoryScreen({ level, story }: { level: number; story: StoryContr
             return (
               <button
                 aria-label={`${catalogLabel ?? region.label} ${dateUnlocked ? '解放済み' : formatRegionUnlockDate(region.unlockDate) + '解放'}`}
+                aria-pressed={selectedRegion.id === region.id}
                 data-active={selectedRegion.id === region.id}
                 data-unlocked={dateUnlocked}
                 key={region.id}

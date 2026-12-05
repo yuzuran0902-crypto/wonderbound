@@ -663,6 +663,20 @@ button:focus-visible {
     linear-gradient(135deg, #d8c999, #b9a474);
 }
 
+.world-map__artwork {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.78) brightness(0.72) contrast(0.95);
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+
 .world-map::before {
   position: absolute;
   inset: 0.7rem;
@@ -673,18 +687,19 @@ button:focus-visible {
 
 .world-map__route {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   inset: 12% 12%;
-  border: 3px dashed rgb(72 58 35 / 32%);
+  border: 3px dashed rgb(247 224 157 / 56%);
   border-top-color: transparent;
-  border-bottom-color: rgb(72 58 35 / 38%);
+  border-bottom-color: rgb(247 224 157 / 66%);
   border-radius: 48% 54% 46% 52%;
+  filter: drop-shadow(0 1px 1px rgb(37 28 15 / 85%));
   transform: rotate(-7deg);
 }
 
 .world-map__regions {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   min-height: 22rem;
   grid-template-columns: repeat(3, 1fr);
@@ -701,7 +716,7 @@ button:focus-visible {
   border: 2px solid #715d3d;
   border-radius: 50%;
   place-items: center;
-  color: #665538;
+  color: #493a20;
   background: #cbb987;
   box-shadow: 0 4px 0 rgb(84 66 38 / 28%);
   cursor: pointer;
@@ -710,6 +725,7 @@ button:focus-visible {
 .world-map__regions button:nth-child(3n + 2) { transform: translateY(1.5rem); }
 .world-map__regions button[data-unlocked='true'] { color: #f2e7c6; background: #315943; }
 .world-map__regions button[data-active='true'] { outline: 4px solid rgb(248 226 144 / 60%); outline-offset: 3px; }
+.world-map__regions button:focus-visible { outline: 3px solid #fff1ad; outline-offset: 5px; }
 .world-map__regions button span { font-size: 1rem; font-weight: 700; }
 .world-map__regions button small { position: absolute; right: -0.45rem; bottom: -0.35rem; min-width: 1.5rem; padding: 0.12rem 0.25rem; border-radius: 999px; color: #f2e7c6; background: #725d3d; font-size: 0.58rem; }
 

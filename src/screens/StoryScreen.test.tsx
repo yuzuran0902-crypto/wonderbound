@@ -1,0 +1,28 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { StoryScreen } from './StoryScreen'
+
+describe('StoryScreen world map', () => {
+  it('keeps all twelve region controls above the public map artwork', () => {
+    const html = renderToStaticMarkup(
+      <StoryScreen
+        level={1}
+        story={{
+          catalog: [],
+          choices: [],
+          error: null,
+          preview: null,
+          progress: [],
+          openEvent: async () => { throw new Error('not used') },
+          choose: async () => '',
+        }}
+      />,
+    )
+
+    expect(html.match(/data-unlocked=/g)).toHaveLength(12)
+    expect(html.match(/aria-pressed=/g)).toHaveLength(12)
+    expect(html).toContain('aria-pressed="true"')
+    expect(html).toContain('class="world-map__artwork"')
+    expect(html).toContain('src="/assets/maps/world-map.png"')
+  })
+})
