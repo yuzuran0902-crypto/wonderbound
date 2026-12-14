@@ -12,6 +12,7 @@ import { HomeScreen } from './screens/HomeScreen'
 import { JournalScreen } from './screens/JournalScreen'
 import { RaisingScreen } from './screens/RaisingScreen'
 import { StoryScreen } from './screens/StoryScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
 import { WorkshopScreen } from './screens/WorkshopScreen'
 import { useStoryProgress } from './story/useStoryProgress'
 import type { ScreenId } from './types/navigation'
@@ -60,12 +61,14 @@ type GameExperienceProps = {
 
 function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
   const [activeScreen, setActiveScreen] = useState<ScreenId>('home')
+  const [showSettings, setShowSettings] = useState(false)
   const { play } = useGameAudio()
   const journal = useQuestState(room.id, userId)
   const raising = useRaisingState(room.id)
-  const story = useStoryProgress(room.id)
+  const story = useStoryProgress(room.id, userId)
   const workshop = useWorkshopState(room.id, userId)
   const partnerName = room.members.find((member) => member.userId !== userId)?.displayName ?? '相手'
+  const characterKey = room.members.find((member) => member.userId === userId)?.characterKey
 
   const screens: Record<ScreenId, React.ReactNode> = {
     home: <HomeScreen level={journal.level} room={room} totalXp={journal.totalXp} />,
@@ -85,9 +88,12 @@ function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
       activeScreen={activeScreen}
       memberCount={room.members.length}
       onNavigate={navigate}
-      onSignOut={onSignOut}
+      onOpenSettings={() => setShowSettings(true)}
     >
       {screens[activeScreen]}
+      {showSettings && characterKey ? (
+        <SettingsScreen characterKey={characterKey} onClose={() => setShowSettings(false)} onSignOut={onSignOut} />
+      ) : null}
     </GameShell>
   )
 }

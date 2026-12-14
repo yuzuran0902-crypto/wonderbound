@@ -9,7 +9,7 @@ import {
 } from '../data/storyService'
 import type { StoryCatalogEntry, StoryChoiceRecord, StoryEventContent, StoryEventProgress } from '../types/story'
 
-export function useStoryProgress(roomId: string) {
+export function useStoryProgress(roomId: string, userId: string) {
   const [progress, setProgress] = useState<StoryEventProgress[]>([])
   const [catalog, setCatalog] = useState<StoryCatalogEntry[]>([])
   const [choices, setChoices] = useState<StoryChoiceRecord[]>([])
@@ -19,7 +19,7 @@ export function useStoryProgress(roomId: string) {
   const load = useCallback(async () => {
     try {
       const [state, openingPreview] = await Promise.all([
-        getStoryState(roomId),
+        getStoryState(roomId, userId),
         getOpeningPreview(roomId).catch(() => null),
       ])
       setProgress(state.progress)
@@ -30,7 +30,7 @@ export function useStoryProgress(roomId: string) {
     } catch {
       setError('物語の記録を読み込めませんでした。')
     }
-  }, [roomId])
+  }, [roomId, userId])
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => void load(), 0)

@@ -134,6 +134,7 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
 
           {scene.type === 'choice' && !selectedOption ? (
             <div className="story-options" aria-label="遊びの提案">
+              <p>ふたりで相談し、どちらかひとりが確定してください。先に確定した内容が共有されます。</p>
               {scene.options?.map((option) => (
                 <button disabled={isChoosing} key={option.id} onClick={() => void choose(option)} type="button">
                   {option.label}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { LoadingScreen } from '../components/LoadingScreen'
 import {
+  chooseRoomCharacter,
   createRoom,
   getRoomState,
   joinRoom,
@@ -9,6 +10,7 @@ import {
   unsubscribeFromRoom,
 } from '../data/roomService'
 import { RoomSetupScreen } from '../screens/RoomSetupScreen'
+import { CharacterSelectScreen } from '../screens/CharacterSelectScreen'
 import type { RoomState } from '../types/room'
 import { useAuth } from './authStore'
 
@@ -60,6 +62,21 @@ export function RoomGate({ children }: RoomGateProps) {
         }}
         onJoin={async (inviteCode, displayName) => {
           await joinRoom(inviteCode, displayName)
+          await loadRoom()
+        }}
+        onSignOut={signOut}
+      />
+    )
+  }
+
+  const currentMember = room.members.find((member) => member.userId === session?.user.id)
+  if (session && currentMember && !currentMember.characterKey) {
+    return (
+      <CharacterSelectScreen
+        room={room}
+        userId={session.user.id}
+        onChoose={async (characterKey) => {
+          await chooseRoomCharacter(room.id, characterKey)
           await loadRoom()
         }}
         onSignOut={signOut}

@@ -9,10 +9,10 @@ type GameShellProps = {
   children: ReactNode
   memberCount: number
   onNavigate: (screen: ScreenId) => void
-  onSignOut: () => Promise<void>
+  onOpenSettings: () => void
 }
 
-export function GameShell({ activeScreen, children, memberCount, onNavigate, onSignOut }: GameShellProps) {
+export function GameShell({ activeScreen, children, memberCount, onNavigate, onOpenSettings }: GameShellProps) {
   return (
     <div className="game-shell">
       <header className="game-header">
@@ -23,9 +23,7 @@ export function GameShell({ activeScreen, children, memberCount, onNavigate, onS
         <div className="game-header__actions">
           <SoundToggle compact />
           <span className="room-count">{memberCount}/2人</span>
-          <button className="sign-out-button" onClick={() => void onSignOut()} type="button">
-            退出
-          </button>
+          <button aria-label="設定を開く" className="settings-button" onClick={onOpenSettings} type="button">⚙</button>
         </div>
       </header>
       <div className="game-shell__main">{children}</div>

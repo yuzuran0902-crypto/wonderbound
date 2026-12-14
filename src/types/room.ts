@@ -1,9 +1,11 @@
 export type RoomRole = 'owner' | 'member'
+export type CharacterKey = 'green_swordsman' | 'blue_mage'
 
 export type RoomMember = {
   userId: string
   displayName: string
   role: RoomRole
+  characterKey: CharacterKey | null
   joinedAt: string
 }
 

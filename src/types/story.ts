@@ -1,7 +1,6 @@
 export type StoryEventProgress = {
   eventKey: string
   viewedAt: string
-  firstViewedBy: string
 }
 
 export type StoryCatalogEntry = {

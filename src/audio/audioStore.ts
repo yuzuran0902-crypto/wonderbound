@@ -2,8 +2,12 @@ import { createContext, useContext } from 'react'
 import type { GameSound } from './score'
 
 export type GameAudioContextValue = {
+  effectsVolume: number
   isMuted: boolean
+  musicVolume: number
   play: (sound: GameSound) => void
+  setEffectsVolume: (volume: number) => void
+  setMusicVolume: (volume: number) => void
   toggle: () => void
   unlock: () => void
 }

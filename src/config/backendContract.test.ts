@@ -31,4 +31,15 @@ describe('frontend and database progression contract', () => {
     expect(XP_PER_LEVEL).toBe(50)
     expect(storyLevelCalculations.length).toBeGreaterThanOrEqual(2)
   })
+
+  it('enforces different character assignments inside one room', () => {
+    expect(migrations).toMatch(/create unique index room_members_room_character_unique[\s\S]*?on public\.room_members\(room_id, character_key\)[\s\S]*?where character_key is not null/i)
+    expect(migrations).toMatch(/character_key in \('green_swordsman', 'blue_mage'\)/i)
+  })
+
+  it('stores story reads per user while keeping one shared choice', () => {
+    expect(migrations).toMatch(/create table public\.story_event_reads[\s\S]*?primary key \(room_id, event_key, user_id\)/i)
+    expect(migrations).toMatch(/create table public\.story_choices[\s\S]*?primary key \(room_id, event_key\)/i)
+    expect(migrations).toMatch(/on conflict \(room_id, event_key\) do nothing/i)
+  })
 })

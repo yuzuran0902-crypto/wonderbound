@@ -1,5 +1,5 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import type { RoomMember, RoomRole, RoomState } from '../types/room'
+import type { CharacterKey, RoomMember, RoomRole, RoomState } from '../types/room'
 import { supabase } from './supabase'
 
 type MembershipRow = {
@@ -15,6 +15,7 @@ type MembershipRow = {
 type MemberRow = {
   user_id: string
   role: RoomRole
+  character_key: CharacterKey | null
   joined_at: string
   profiles: {
     display_name: string
@@ -45,7 +46,7 @@ export async function getRoomState(userId: string): Promise<RoomState | null> {
 
   const { data: memberData, error: memberError } = await client
     .from('room_members')
-    .select('user_id, role, joined_at, profiles(display_name)')
+    .select('user_id, role, character_key, joined_at, profiles(display_name)')
     .eq('room_id', membership.room_id)
     .order('joined_at')
 
@@ -55,6 +56,7 @@ export async function getRoomState(userId: string): Promise<RoomState | null> {
     userId: member.user_id,
     displayName: member.profiles?.display_name ?? '旅人',
     role: member.role,
+    characterKey: member.character_key,
     joinedAt: member.joined_at,
   }))
 
@@ -77,6 +79,14 @@ export async function joinRoom(inviteCode: string, displayName: string) {
   const { error } = await client.rpc('join_room', {
     p_invite_code: normalizeInviteCode(inviteCode),
     p_display_name: displayName,
+  })
+  if (error) throw error
+}
+
+export async function chooseRoomCharacter(roomId: string, characterKey: CharacterKey) {
+  const { error } = await getClient().rpc('choose_room_character', {
+    p_room_id: roomId,
+    p_character_key: characterKey,
   })
   if (error) throw error
 }

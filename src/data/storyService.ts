@@ -8,7 +8,7 @@ import type {
 import { parseStoryEventContent } from '../story/storyContent'
 import { supabase } from './supabase'
 
-type StoryProgressRow = { event_key: string; viewed_at: string; first_viewed_by: string }
+type StoryProgressRow = { event_key: string; viewed_at: string }
 type StoryCatalogRow = {
   event_key: string
   content_kind: StoryCatalogEntry['kind']
@@ -25,10 +25,10 @@ function getClient() {
   return supabase
 }
 
-export async function getStoryState(roomId: string) {
+export async function getStoryState(roomId: string, userId: string) {
   const client = getClient()
   const [progressResult, catalogResult, choiceResult] = await Promise.all([
-    client.from('story_event_progress').select('event_key, viewed_at, first_viewed_by').eq('room_id', roomId).order('viewed_at'),
+    client.from('story_event_reads').select('event_key, viewed_at').eq('room_id', roomId).eq('user_id', userId).order('viewed_at'),
     client.rpc('get_story_catalog', { p_room_id: roomId }),
     client.from('story_choices').select('event_key, choice_key, chosen_at').eq('room_id', roomId),
   ])
@@ -40,7 +40,6 @@ export async function getStoryState(roomId: string) {
     progress: ((progressResult.data ?? []) as StoryProgressRow[]).map((row): StoryEventProgress => ({
       eventKey: row.event_key,
       viewedAt: row.viewed_at,
-      firstViewedBy: row.first_viewed_by,
     })),
     catalog: ((catalogResult.data ?? []) as StoryCatalogRow[]).map((row): StoryCatalogEntry => ({
       eventKey: row.event_key,
@@ -84,7 +83,7 @@ export async function saveStoryChoice(roomId: string, eventKey: string, choiceKe
 export function subscribeToStoryProgress(roomId: string, onChange: () => void): RealtimeChannel {
   return getClient()
     .channel(`story:${roomId}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'story_event_progress', filter: `room_id=eq.${roomId}` }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'story_event_reads', filter: `room_id=eq.${roomId}` }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'story_choices', filter: `room_id=eq.${roomId}` }, onChange)
     .subscribe()
 }

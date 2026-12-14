@@ -11,7 +11,9 @@ type AudioWindow = Window & {
 class GameAudioEngine {
   private context: AudioContext | null = null
   private effectsGain: GainNode | null = null
+  private effectsVolume = 1
   private musicGain: GainNode | null = null
+  private musicVolume = 1
   private muted = false
   private nextStepTime = 0
   private pageHidden = false
@@ -30,6 +32,16 @@ class GameAudioEngine {
     else if (this.unlocked && !this.pageHidden) this.startMusic()
   }
 
+  setMusicVolume(volume: number) {
+    this.musicVolume = Math.min(1, Math.max(0, volume))
+    if (!this.muted && this.musicGain) this.setBusLevel(this.musicGain, 0.72 * this.musicVolume)
+  }
+
+  setEffectsVolume(volume: number) {
+    this.effectsVolume = Math.min(1, Math.max(0, volume))
+    if (!this.muted && this.effectsGain) this.setBusLevel(this.effectsGain, 0.85 * this.effectsVolume)
+  }
+
   setPageHidden(hidden: boolean) {
     this.pageHidden = hidden
     if (hidden) this.pause()
@@ -41,7 +53,7 @@ class GameAudioEngine {
     const context = this.ensureContext()
     if (!context || !this.effectsGain) return
     if (context.state === 'suspended') void context.resume().catch(() => undefined)
-    this.setBusLevel(this.effectsGain, 0.85)
+    this.setBusLevel(this.effectsGain, 0.85 * this.effectsVolume)
     const startTime = context.currentTime + 0.015
     SOUND_PATTERNS[sound].forEach((tone) => {
       this.scheduleTone(context, this.effectsGain!, tone, startTime + tone.offset)
@@ -74,8 +86,8 @@ class GameAudioEngine {
   private startMusic() {
     const context = this.ensureContext()
     if (!context || !this.musicGain || !this.effectsGain || this.schedulerId !== null) return
-    this.setBusLevel(this.musicGain, 0.72)
-    this.setBusLevel(this.effectsGain, 0.85)
+    this.setBusLevel(this.musicGain, 0.72 * this.musicVolume)
+    this.setBusLevel(this.effectsGain, 0.85 * this.effectsVolume)
 
     const begin = () => {
       if (this.muted || this.pageHidden || this.schedulerId !== null) return
