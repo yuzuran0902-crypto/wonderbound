@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "audit:release": "node scripts/audit-release.mjs",
     "assets:split": "node scripts/process-sprite-sheet.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
