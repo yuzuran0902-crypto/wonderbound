@@ -1,11 +1,21 @@
 import { BrandLockup } from '../components/BrandLockup'
+import { SoundToggle } from '../components/SoundToggle'
 import { GAME_CONFIG } from '../config/game'
+import { useGameAudio } from '../audio/audioStore'
 
 type TitleScreenProps = {
   onEnter: () => void
 }
 
 export function TitleScreen({ onEnter }: TitleScreenProps) {
+  const { play, unlock } = useGameAudio()
+
+  function enter() {
+    unlock()
+    play('confirm')
+    onEnter()
+  }
+
   return (
     <main className="title-screen">
       <div className="title-screen__stars" aria-hidden="true" />
@@ -26,9 +36,10 @@ export function TitleScreen({ onEnter }: TitleScreenProps) {
             src={`${import.meta.env.BASE_URL}assets/characters/protagonist-blue.png`}
           />
         </div>
-        <button className="primary-button" onClick={onEnter} type="button">
+        <button className="primary-button" onClick={enter} type="button">
           冒険の支度をする
         </button>
+        <SoundToggle />
         <p className="title-screen__date">
           冒険開始 <time dateTime="2026-12-22">{GAME_CONFIG.adventureStartDate}</time>
         </p>

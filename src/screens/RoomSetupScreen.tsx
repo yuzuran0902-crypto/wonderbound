@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { normalizeInviteCode } from '../data/roomService'
+import { SoundToggle } from '../components/SoundToggle'
 
 type RoomSetupScreenProps = {
   error: string | null
@@ -86,6 +87,7 @@ export function RoomSetupScreen({ error: loadError, onCreate, onJoin, onSignOut 
             </button>
           </form>
           <button className="text-button" onClick={() => void onSignOut()} type="button">別のメールで入り直す</button>
+          <SoundToggle />
         </div>
       </div>
     </main>

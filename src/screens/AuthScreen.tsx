@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getFriendlyAuthError } from '../auth/authErrors'
 import { BrandLockup } from '../components/BrandLockup'
+import { SoundToggle } from '../components/SoundToggle'
 
 type AuthScreenProps = {
   onRequestMagicLink: (email: string) => Promise<void>
@@ -60,6 +61,7 @@ export function AuthScreen({ onRequestMagicLink }: AuthScreenProps) {
               </button>
             </form>
           )}
+          <SoundToggle />
         </div>
       </div>
     </main>

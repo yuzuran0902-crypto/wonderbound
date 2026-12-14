@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useGameAudio } from '../audio/audioStore'
 import { getPrivateArtworkUrl } from '../data/artworkService'
 import type { StoryEventContent, StoryOption } from '../types/story'
 import { getBattleEffectPaths } from './battleEffects'
@@ -10,6 +11,7 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
   onChoose: (choiceKey: string) => Promise<string>
   onClose: () => void
 }) {
+  const { play } = useGameAudio()
   const [sceneIndex, setSceneIndex] = useState(0)
   const [choiceKey, setChoiceKey] = useState(initialChoice)
   const [isChoosing, setIsChoosing] = useState(false)
@@ -66,9 +68,21 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
     setIsChoosing(true)
     try {
       setChoiceKey(await onChoose(option.id))
+      play('confirm')
     } finally {
       setIsChoosing(false)
     }
+  }
+
+  function continueStory() {
+    if (isLastScene) {
+      play('confirm')
+      onClose()
+      return
+    }
+    const nextScene = content.scenes[sceneIndex + 1]
+    play(nextScene?.type === 'battle' ? 'battle' : 'story')
+    setSceneIndex((index) => index + 1)
   }
 
   if (!scene) return null
@@ -142,7 +156,7 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
           <button
             className="primary-button"
             disabled={scene.type === 'choice' && !selectedOption}
-            onClick={isLastScene ? onClose : () => setSceneIndex((index) => index + 1)}
+            onClick={continueStory}
             type="button"
           >
             {isLastScene ? '物語を閉じる' : 'つづける'}

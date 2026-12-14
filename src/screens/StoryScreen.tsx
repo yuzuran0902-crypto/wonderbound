@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useGameAudio } from '../audio/audioStore'
 import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { formatRegionUnlockDate, isRegionDateUnlocked, REGIONS } from '../config/story'
@@ -11,6 +12,7 @@ import type { StoryEventConfig } from '../config/story'
 type StoryController = ReturnType<typeof useStoryProgress>
 
 export function StoryScreen({ level, story }: { level: number; story: StoryController }) {
+  const { play } = useGameAudio()
   const firstAvailableRegion = REGIONS.find((region) => isRegionDateUnlocked(region)) ?? REGIONS[0]
   const [selectedRegionId, setSelectedRegionId] = useState(firstAvailableRegion.id)
   const [activeContent, setActiveContent] = useState<StoryEventContent | null>(null)
@@ -26,12 +28,17 @@ export function StoryScreen({ level, story }: { level: number; story: StoryContr
   async function openEvent(eventKey: string) {
     setIsOpening(true)
     try {
-      setActiveContent(await story.openEvent(eventKey))
+      presentContent(await story.openEvent(eventKey))
     } catch {
       // The shared error message is rendered below.
     } finally {
       setIsOpening(false)
     }
+  }
+
+  function presentContent(content: StoryEventContent) {
+    play(content.scenes[0]?.type === 'battle' ? 'battle' : 'story')
+    setActiveContent(content)
   }
 
   function eventTitle(event: StoryEventConfig) {
@@ -53,7 +60,7 @@ export function StoryScreen({ level, story }: { level: number; story: StoryContr
           <small>{viewedEventKeys.has(opening.eventKey) ? 'もう一度見る' : '物語をはじめる'} ▶</small>
         </button>
       ) : story.preview ? (
-        <button className="story-special story-special--preview" disabled={isOpening} onClick={() => setActiveContent(story.preview!)} type="button">
+        <button className="story-special story-special--preview" disabled={isOpening} onClick={() => presentContent(story.preview!)} type="button">
           <span>OPENING PREVIEW</span>
           <strong>{story.preview.title}</strong>
           <small>最初の場面を見る ▶</small>
