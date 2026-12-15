@@ -24,14 +24,23 @@ describe('getStoryArtwork', () => {
     expect(artwork.characters.every((item) => item.privatePath?.startsWith('opening/'))).toBe(true)
   })
 
-  it('uses private region artwork only for the first region', () => {
+  it('uses private region artwork for completed regions', () => {
     const first = getStoryArtwork(content('region_01_event_03', 'region'), 1)
     const later = getStoryArtwork(content('region_02_event_01', 'region'), 0)
     expect(first.background?.privatePath).toBe('region-01/region-01-field-day.png')
     expect(first.characters).toEqual([
       { privatePath: 'region-01/region-01-encounter-01.png', role: 'encounter' },
     ])
-    expect(later).toEqual({ characters: [] })
+    expect(later.background?.privatePath).toBe('region-02/region-02-background-01.png')
+  })
+
+  it('maps second-region assets without exposing story content', () => {
+    expect(getStoryArtwork(content('region_02_event_02', 'region'), 2).characters[0]).toEqual({
+      privatePath: 'region-02/region-02-prop-01.png',
+      role: 'prop',
+    })
+    expect(getStoryArtwork(content('region_02_event_03', 'region'), 1).characters[0]?.role).toBe('encounter')
+    expect(getStoryArtwork(content('region_02_event_04', 'region'), 3).characters[0]?.privatePath).toBe('region-02/region-02-prop-03.png')
   })
 
   it('maps first-region dialogue and prop scenes without exposing later regions', () => {

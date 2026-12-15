@@ -11,8 +11,8 @@ export type StoryArtwork = {
 
 const publicCharacter = (name: string) => ({ publicPath: `assets/characters/${name}` })
 const privateCharacter = (name: string) => ({ privatePath: `opening/${name}` })
-const regionAsset = (name: string, role: 'character' | 'encounter' | 'prop') => ({
-  privatePath: `region-01/${name}`,
+const regionAsset = (region: string, name: string, role: 'character' | 'encounter' | 'prop') => ({
+  privatePath: `${region}/${name}`,
   role,
 })
 
@@ -47,35 +47,35 @@ export function getStoryArtwork(content: StoryEventContent, sceneIndex: number):
   if (content.eventKey.startsWith('region_01_')) {
     const characters = content.eventKey === 'region_01_event_01'
       ? sceneIndex === 1
-        ? [regionAsset('region-01-npc-01.png', 'character')]
+        ? [regionAsset('region-01', 'region-01-npc-01.png', 'character')]
         : sceneIndex === 3
-          ? [regionAsset('region-01-npc-02.png', 'character')]
+          ? [regionAsset('region-01', 'region-01-npc-02.png', 'character')]
           : sceneIndex === 4
-            ? [regionAsset('region-01-prop-02.png', 'prop')]
+            ? [regionAsset('region-01', 'region-01-prop-02.png', 'prop')]
             : []
       : content.eventKey === 'region_01_event_02'
         ? sceneIndex === 1
-          ? [regionAsset('region-01-npc-02.png', 'character')]
+          ? [regionAsset('region-01', 'region-01-npc-02.png', 'character')]
           : sceneIndex === 2
-            ? [regionAsset('region-01-prop-01.png', 'prop')]
+            ? [regionAsset('region-01', 'region-01-prop-01.png', 'prop')]
             : sceneIndex === 3
-              ? [regionAsset('region-01-npc-01.png', 'character')]
+              ? [regionAsset('region-01', 'region-01-npc-01.png', 'character')]
               : []
         : content.eventKey === 'region_01_event_03'
           ? sceneIndex <= 1
-            ? [regionAsset('region-01-encounter-01.png', 'encounter')]
+            ? [regionAsset('region-01', 'region-01-encounter-01.png', 'encounter')]
             : sceneIndex === 2
-              ? [regionAsset('region-01-npc-02.png', 'character')]
+              ? [regionAsset('region-01', 'region-01-npc-02.png', 'character')]
               : sceneIndex === 3
-                ? [regionAsset('region-01-encounter-02.png', 'encounter')]
+                ? [regionAsset('region-01', 'region-01-encounter-02.png', 'encounter')]
                 : []
           : content.eventKey === 'region_01_event_04'
             ? sceneIndex === 1
-              ? [regionAsset('region-01-npc-01.png', 'character')]
+              ? [regionAsset('region-01', 'region-01-npc-01.png', 'character')]
               : sceneIndex === 2
-                ? [regionAsset('region-01-prop-02.png', 'prop')]
+                ? [regionAsset('region-01', 'region-01-prop-02.png', 'prop')]
                 : sceneIndex === 3
-                  ? [regionAsset('region-01-prop-01.png', 'prop')]
+                  ? [regionAsset('region-01', 'region-01-prop-01.png', 'prop')]
                   : []
             : []
     return {
@@ -83,6 +83,48 @@ export function getStoryArtwork(content: StoryEventContent, sceneIndex: number):
         privatePath: content.eventKey === 'region_01_event_03'
           ? 'region-01/region-01-field-day.png'
           : 'region-01/region-01-hills-day.png',
+      },
+      characters,
+    }
+  }
+
+  if (content.eventKey.startsWith('region_02_')) {
+    const characters = content.eventKey === 'region_02_event_01'
+      ? sceneIndex === 1
+        ? [regionAsset('region-02', 'region-02-npc-01.png', 'character')]
+        : sceneIndex === 3
+          ? [regionAsset('region-02', 'region-02-npc-02.png', 'character')]
+          : []
+      : content.eventKey === 'region_02_event_02'
+        ? sceneIndex === 1
+          ? [regionAsset('region-02', 'region-02-npc-02.png', 'character')]
+          : sceneIndex === 2
+            ? [regionAsset('region-02', 'region-02-prop-01.png', 'prop')]
+            : sceneIndex === 3
+              ? [regionAsset('region-02', 'region-02-npc-01.png', 'character')]
+              : sceneIndex === 4
+                ? [regionAsset('region-02', 'region-02-prop-02.png', 'prop')]
+                : []
+        : content.eventKey === 'region_02_event_03'
+          ? sceneIndex <= 1
+            ? [regionAsset('region-02', 'region-02-encounter-01.png', 'encounter')]
+            : sceneIndex === 2
+              ? [regionAsset('region-02', 'region-02-npc-02.png', 'character')]
+              : sceneIndex === 4
+                ? [regionAsset('region-02', 'region-02-prop-02.png', 'prop')]
+                : []
+          : content.eventKey === 'region_02_event_04'
+            ? sceneIndex === 1
+              ? [regionAsset('region-02', 'region-02-npc-01.png', 'character')]
+              : sceneIndex >= 2
+                ? [regionAsset('region-02', 'region-02-prop-03.png', 'prop')]
+                : []
+            : []
+    return {
+      background: {
+        privatePath: sceneIndex === 4 && content.eventKey !== 'region_02_event_04'
+          ? 'region-02/region-02-background-02.png'
+          : 'region-02/region-02-background-01.png',
       },
       characters,
     }
