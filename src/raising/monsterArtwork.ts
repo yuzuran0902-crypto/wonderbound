@@ -1,4 +1,5 @@
 export function getMonsterArtworkPath(monsterIndex: number, stage: number) {
-  if (monsterIndex !== 1 || stage < 1 || stage > 8 || !Number.isInteger(stage)) return undefined
-  return `monster-01/monster-01-stage-${String(stage).padStart(2, '0')}.png`
+  if (![1, 2].includes(monsterIndex) || stage < 1 || stage > 8 || !Number.isInteger(stage)) return undefined
+  const index = String(monsterIndex).padStart(2, '0')
+  return `monster-${index}/monster-${index}-stage-${String(stage).padStart(2, '0')}.png`
 }
