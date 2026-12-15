@@ -43,6 +43,15 @@ describe('getStoryArtwork', () => {
     expect(getStoryArtwork(content('region_02_event_04', 'region'), 3).characters[0]?.privatePath).toBe('region-02/region-02-prop-03.png')
   })
 
+  it('maps third-region assets without exposing story content', () => {
+    expect(getStoryArtwork(content('region_03_event_02', 'region'), 2).characters[0]).toEqual({
+      privatePath: 'region-03/region-03-prop-01.png',
+      role: 'prop',
+    })
+    expect(getStoryArtwork(content('region_03_event_03', 'region'), 1).characters[0]?.role).toBe('encounter')
+    expect(getStoryArtwork(content('region_03_event_04', 'region'), 3).characters[0]?.privatePath).toBe('region-03/region-03-prop-03.png')
+  })
+
   it('maps first-region dialogue and prop scenes without exposing later regions', () => {
     expect(getStoryArtwork(content('region_01_event_01', 'region'), 1).characters[0]).toEqual({
       privatePath: 'region-01/region-01-npc-01.png',
