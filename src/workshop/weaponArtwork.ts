@@ -1,10 +1,9 @@
 export type WeaponArtworkType = 'sword' | 'staff'
 
-const WEAPON_ARTWORK_PATHS: Record<WeaponArtworkType, string> = {
-  sword: 'assets/weapons/weapon-sword-stage-01.png',
-  staff: 'assets/weapons/weapon-staff-stage-01.png',
-}
-
-export function getWeaponArtworkPath(type: WeaponArtworkType) {
-  return WEAPON_ARTWORK_PATHS[type]
+export function getWeaponArtwork(type: WeaponArtworkType, stage: number) {
+  if (!Number.isInteger(stage) || stage < 1 || stage > 7) return undefined
+  const filename = `weapon-${type}-stage-${String(stage).padStart(2, '0')}.png`
+  return stage === 1
+    ? { publicPath: `assets/weapons/${filename}` }
+    : { privatePath: `weapons/${filename}` }
 }

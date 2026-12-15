@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { getJapanDateKey } from '../config/story'
 import { getWeaponStage, getWeaponStageNames, MAX_WEAPON_STAGE } from '../config/workshop'
+import { getPrivateArtworkUrl } from '../data/artworkService'
 import type { useWorkshopState } from '../workshop/useWorkshopState'
-import { getWeaponArtworkPath, type WeaponArtworkType } from '../workshop/weaponArtwork'
+import { getWeaponArtwork, type WeaponArtworkType } from '../workshop/weaponArtwork'
 import type { CraftRecord, CraftRecordInput } from '../types/workshop'
 
 type WorkshopController = ReturnType<typeof useWorkshopState>
@@ -77,17 +78,22 @@ function WeaponCard({ color, name, owner, stage, type }: {
   stage: number
   type: WeaponArtworkType
 }) {
-  const [artworkFailed, setArtworkFailed] = useState(false)
-  const artworkUrl = `${import.meta.env.BASE_URL}${getWeaponArtworkPath(type)}`
+  const [failedArtworkUrl, setFailedArtworkUrl] = useState<string>()
+  const artwork = getWeaponArtwork(type, stage)
+  const privateUrl = usePrivateWeaponArtworkUrl(artwork?.privatePath)
+  const artworkUrl = artwork?.publicPath
+    ? `${import.meta.env.BASE_URL}${artwork.publicPath}`
+    : privateUrl
+  const artworkFailed = Boolean(artworkUrl && failedArtworkUrl === artworkUrl)
 
   return (
     <Panel className={`weapon-card weapon-card--${color}`}>
       <span className={`weapon-aura weapon-aura--${color}`} data-stage={stage} aria-hidden="true" />
-      {artworkFailed ? (
+      {artworkFailed || !artworkUrl ? (
         <span className={`weapon-icon weapon-icon--${type}`} data-stage={stage} aria-hidden="true" />
       ) : (
         <span className={`weapon-artwork weapon-artwork--${type}`} data-stage={stage} aria-hidden="true">
-          <img alt="" onError={() => setArtworkFailed(true)} src={artworkUrl} />
+          <img alt="" onError={() => setFailedArtworkUrl(artworkUrl)} src={artworkUrl} />
         </span>
       )}
       <p className="weapon-card__owner">{owner}</p>
@@ -95,6 +101,25 @@ function WeaponCard({ color, name, owner, stage, type }: {
       <p className="panel__note">進化段階 {stage}</p>
     </Panel>
   )
+}
+
+function usePrivateWeaponArtworkUrl(path: string | undefined) {
+  const [resolved, setResolved] = useState<{ path: string; url: string }>()
+
+  useEffect(() => {
+    if (!path) return
+    let active = true
+    void getPrivateArtworkUrl(path)
+      .then((url) => {
+        if (active) setResolved({ path, url })
+      })
+      .catch(() => {
+        // Keep the existing CSS weapon when protected artwork is unavailable.
+      })
+    return () => { active = false }
+  }, [path])
+
+  return resolved && resolved.path === path ? resolved.url : undefined
 }
 
 function CraftRecordDialog({ onClose, record, workshop }: {
