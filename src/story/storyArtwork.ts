@@ -172,5 +172,47 @@ export function getStoryArtwork(content: StoryEventContent, sceneIndex: number):
     }
   }
 
+  if (content.eventKey.startsWith('region_04_')) {
+    const characters = content.eventKey === 'region_04_event_01'
+      ? sceneIndex === 1
+        ? [regionAsset('region-04', 'region-04-npc-01.png', 'character')]
+        : sceneIndex === 3
+          ? [regionAsset('region-04', 'region-04-npc-02.png', 'character')]
+          : []
+      : content.eventKey === 'region_04_event_02'
+        ? sceneIndex === 1
+          ? [regionAsset('region-04', 'region-04-npc-02.png', 'character')]
+          : sceneIndex === 2
+            ? [regionAsset('region-04', 'region-04-prop-01.png', 'prop')]
+            : sceneIndex === 3
+              ? [regionAsset('region-04', 'region-04-npc-01.png', 'character')]
+              : sceneIndex === 4
+                ? [regionAsset('region-04', 'region-04-prop-02.png', 'prop')]
+                : []
+        : content.eventKey === 'region_04_event_03'
+          ? sceneIndex <= 1
+            ? [regionAsset('region-04', 'region-04-encounter-01.png', 'encounter')]
+            : sceneIndex === 2
+              ? [regionAsset('region-04', 'region-04-npc-02.png', 'character')]
+              : sceneIndex === 4
+                ? [regionAsset('region-04', 'region-04-prop-02.png', 'prop')]
+                : []
+          : content.eventKey === 'region_04_event_04'
+            ? sceneIndex === 1
+              ? [regionAsset('region-04', 'region-04-npc-01.png', 'character')]
+              : sceneIndex >= 2
+                ? [regionAsset('region-04', 'region-04-prop-03.png', 'prop')]
+                : []
+            : []
+    return {
+      background: {
+        privatePath: sceneIndex === 4 && content.eventKey !== 'region_04_event_04'
+          ? 'region-04/region-04-background-02.png'
+          : 'region-04/region-04-background-01.png',
+      },
+      characters,
+    }
+  }
+
   return { characters: [] }
 }
