@@ -268,5 +268,49 @@ export function getStoryArtwork(content: StoryEventContent, sceneIndex: number):
     }
   }
 
+  if (content.eventKey.startsWith('region_06_')) {
+    const characters = content.eventKey === 'region_06_event_01'
+      ? sceneId === 'region_06_event_01_scene_02' || sceneId === 'region_06_event_01_scene_04'
+        ? [regionAsset('region-06', 'region-06-npc-01.png', 'character')]
+        : sceneId === 'region_06_event_01_scene_05'
+          ? [regionAsset('region-06', 'region-06-prop-03.png', 'prop')]
+          : []
+      : content.eventKey === 'region_06_event_02'
+        ? sceneId === 'region_06_event_02_scene_01' || sceneId === 'region_06_event_02_insert_01' || sceneId === 'region_06_event_02_scene_03' || sceneId === 'region_06_event_02_insert_06'
+          ? [regionAsset('region-06', 'region-06-prop-01.png', 'prop')]
+          : sceneId === 'region_06_event_02_insert_02'
+            ? [regionAsset('region-06', 'region-06-npc-02.png', 'character')]
+            : sceneId === 'region_06_event_02_scene_05' || sceneId === 'region_06_event_02_insert_04'
+              ? [regionAsset('region-06', 'region-06-prop-02.png', 'prop')]
+              : sceneId === 'region_06_event_02_scene_02' || sceneId === 'region_06_event_02_scene_04'
+                ? [regionAsset('region-06', 'region-06-npc-01.png', 'character')]
+                : []
+        : content.eventKey === 'region_06_event_03'
+          ? sceneId === 'region_06_event_03_scene_01' || sceneId === 'region_06_event_03_scene_02' || sceneId === 'region_06_event_03_insert_01' || sceneId === 'region_06_event_03_insert_02' || sceneId === 'region_06_event_03_scene_04'
+            ? [regionAsset('region-06', 'region-06-encounter-01.png', 'encounter')]
+            : sceneId === 'region_06_event_03_scene_03' || sceneId === 'region_06_event_03_insert_03'
+              ? [regionAsset('region-06', 'region-06-npc-01.png', 'character')]
+              : sceneId === 'region_06_event_03_scene_05'
+                ? [regionAsset('region-06', 'region-06-prop-02.png', 'prop')]
+                : sceneId === 'region_06_event_03_insert_04'
+                  ? [regionAsset('region-06', 'region-06-prop-03.png', 'prop')]
+                  : []
+          : content.eventKey === 'region_06_event_04'
+            ? sceneId === 'region_06_event_04_scene_02'
+              ? [regionAsset('region-06', 'region-06-npc-01.png', 'character')]
+              : sceneId === 'region_06_event_04_insert_03'
+                ? [regionAsset('region-06', 'region-06-prop-01.png', 'prop')]
+                : [regionAsset('region-06', 'region-06-prop-03.png', 'prop')]
+            : []
+    return {
+      background: {
+        privatePath: content.scenes[sceneIndex]?.backdrop === 'night'
+          ? 'region-06/region-06-background-02.png'
+          : 'region-06/region-06-background-01.png',
+      },
+      characters,
+    }
+  }
+
   return { characters: [] }
 }
