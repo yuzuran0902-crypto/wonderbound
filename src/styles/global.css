@@ -58,6 +58,27 @@ button:focus-visible {
   isolation: isolate;
 }
 
+.title-screen::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(4 15 28 / 48%) 0%, rgb(7 22 25 / 18%) 48%, rgb(4 14 13 / 62%) 100%),
+    radial-gradient(circle at 50% 45%, transparent 12%, rgb(3 12 18 / 24%) 78%);
+}
+
+.title-screen__background {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-color: #10211c;
+  background-position: center;
+  background-size: cover;
+  image-rendering: pixelated;
+}
+
 .title-screen__stars,
 .title-screen__stars::before,
 .title-screen__stars::after {
@@ -152,7 +173,7 @@ button:focus-visible {
   font-size: clamp(2rem, 9vw, 5.25rem);
   line-height: 1;
   letter-spacing: 0.055em;
-  text-shadow: 0 3px 0 rgb(0 0 0 / 28%);
+  text-shadow: 0 3px 0 rgb(0 0 0 / 35%), 0 0 1.5rem rgb(2 12 18 / 82%);
 }
 
 .brand-lockup p {
@@ -160,6 +181,7 @@ button:focus-visible {
   color: #d9cda9;
   font-size: clamp(1rem, 4vw, 1.4rem);
   letter-spacing: 0.12em;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 55%), 0 0 1rem rgb(2 12 18 / 85%);
 }
 
 .title-screen__party {

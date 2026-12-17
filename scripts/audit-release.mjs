@@ -7,6 +7,7 @@ const migrationsRoot = new URL('../supabase/migrations/', import.meta.url)
 const requiredPublicAssets = [
   'assets/backgrounds/camp-night.png',
   'assets/backgrounds/opening-village-night.png',
+  'assets/backgrounds/title-journey-night.webp',
   'assets/characters/protagonist-blue.png',
   'assets/characters/protagonist-green.png',
   'assets/effects/battle-effect-dust.png',

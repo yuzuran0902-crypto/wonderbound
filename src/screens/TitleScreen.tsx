@@ -18,9 +18,12 @@ export function TitleScreen({ onEnter }: TitleScreenProps) {
 
   return (
     <main className="title-screen">
+      <div
+        className="title-screen__background"
+        aria-hidden="true"
+        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/backgrounds/title-journey-night.webp)` }}
+      />
       <div className="title-screen__stars" aria-hidden="true" />
-      <div className="title-screen__hills title-screen__hills--back" aria-hidden="true" />
-      <div className="title-screen__hills title-screen__hills--front" aria-hidden="true" />
       <div className="title-screen__content">
         <BrandLockup />
         <div className="title-screen__party" aria-label="緑の剣士と青の魔法使い">

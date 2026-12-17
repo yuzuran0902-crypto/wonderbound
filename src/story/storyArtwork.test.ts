@@ -20,8 +20,27 @@ describe('getStoryArtwork', () => {
   it('uses private paths for unreleased opening artwork', () => {
     const artwork = getStoryArtwork(content('opening'), 3)
     expect(artwork.background?.privatePath).toBe('opening/opening-hill-night.png')
-    expect(artwork.characters).toHaveLength(3)
+    expect(artwork.characters).toHaveLength(1)
     expect(artwork.characters.every((item) => item.privatePath?.startsWith('opening/'))).toBe(true)
+  })
+
+  it('keeps approved artwork aligned when revised scenes are inserted', () => {
+    const opening = content('opening')
+    opening.scenes = [
+      { id: 'opening_scene_01', type: 'narration', text: 'test', backdrop: 'village' },
+      { id: 'opening_insert_05', type: 'narration', text: 'test', backdrop: 'village' },
+    ]
+    expect(getStoryArtwork(opening, 1).background?.privatePath).toBe('opening/opening-road-dawn.png')
+
+    const region = content('region_01_event_01', 'region')
+    region.scenes = [
+      { id: 'region_01_event_01_insert_01', type: 'narration', text: 'test', backdrop: 'village' },
+      { id: 'region_01_event_01_scene_02', type: 'dialogue', text: 'test', backdrop: 'village' },
+    ]
+    expect(getStoryArtwork(region, 1).characters[0]).toEqual({
+      privatePath: 'region-01/region-01-npc-01.png',
+      role: 'character',
+    })
   })
 
   it('uses private region artwork for completed regions', () => {
@@ -43,6 +62,18 @@ describe('getStoryArtwork', () => {
     expect(getStoryArtwork(content('region_02_event_04', 'region'), 3).characters[0]?.privatePath).toBe('region-02/region-02-prop-03.png')
   })
 
+  it('keeps second-region artwork aligned when revised scenes are inserted', () => {
+    const revised = content('region_02_event_02', 'region')
+    revised.scenes = [
+      { id: 'region_02_event_02_insert_01', type: 'narration', text: 'test', backdrop: 'city' },
+      { id: 'region_02_event_02_scene_03', type: 'narration', text: 'test', backdrop: 'city' },
+    ]
+    expect(getStoryArtwork(revised, 1).characters[0]).toEqual({
+      privatePath: 'region-02/region-02-prop-01.png',
+      role: 'prop',
+    })
+  })
+
   it('maps third-region assets without exposing story content', () => {
     expect(getStoryArtwork(content('region_03_event_02', 'region'), 2).characters[0]).toEqual({
       privatePath: 'region-03/region-03-prop-01.png',
@@ -50,6 +81,19 @@ describe('getStoryArtwork', () => {
     })
     expect(getStoryArtwork(content('region_03_event_03', 'region'), 1).characters[0]?.role).toBe('encounter')
     expect(getStoryArtwork(content('region_03_event_04', 'region'), 3).characters[0]?.privatePath).toBe('region-03/region-03-prop-03.png')
+  })
+
+  it('keeps third-region artwork aligned when revised scenes are inserted', () => {
+    const revised = content('region_03_event_03', 'region')
+    revised.scenes = [
+      { id: 'region_03_event_03_insert_01', type: 'narration', text: 'test', backdrop: 'city' },
+      { id: 'region_03_event_03_scene_05', type: 'narration', text: 'test', backdrop: 'city' },
+    ]
+    expect(getStoryArtwork(revised, 1).characters[0]).toEqual({
+      privatePath: 'region-03/region-03-prop-02.png',
+      role: 'prop',
+    })
+    expect(getStoryArtwork(revised, 1).background?.privatePath).toBe('region-03/region-03-background-02.png')
   })
 
   it('maps fourth-region assets without exposing story content', () => {
@@ -62,6 +106,21 @@ describe('getStoryArtwork', () => {
     expect(getStoryArtwork(content('region_04_event_02', 'region'), 4).background?.privatePath).toBe('region-04/region-04-background-02.png')
   })
 
+  it('keeps fourth-region artwork aligned when revised scenes are inserted', () => {
+    const revised = content('region_04_event_04', 'region')
+    revised.scenes = [
+      { id: 'region_04_event_04_insert_01', type: 'narration', text: 'test', backdrop: 'water' },
+      { id: 'region_04_event_04_scene_03', type: 'choice', text: 'test', backdrop: 'water', options: [
+        { id: 'a', label: 'a', response: 'a' },
+        { id: 'b', label: 'b', response: 'b' },
+      ] },
+    ]
+    expect(getStoryArtwork(revised, 1).characters[0]).toEqual({
+      privatePath: 'region-04/region-04-prop-03.png',
+      role: 'prop',
+    })
+  })
+
   it('maps fifth-region assets without exposing story content', () => {
     expect(getStoryArtwork(content('region_05_event_02', 'region'), 2).characters[0]).toEqual({
       privatePath: 'region-05/region-05-prop-01.png',
@@ -70,6 +129,18 @@ describe('getStoryArtwork', () => {
     expect(getStoryArtwork(content('region_05_event_03', 'region'), 1).characters[0]?.role).toBe('encounter')
     expect(getStoryArtwork(content('region_05_event_04', 'region'), 3).characters[0]?.privatePath).toBe('region-05/region-05-prop-03.png')
     expect(getStoryArtwork(content('region_05_event_02', 'region'), 4).background?.privatePath).toBe('region-05/region-05-background-02.png')
+  })
+
+  it('keeps fifth-region artwork aligned when revised scenes are inserted', () => {
+    const revised = content('region_05_event_01', 'region')
+    revised.scenes = [
+      { id: 'region_05_event_01_insert_01', type: 'narration', text: 'test', backdrop: 'ruins' },
+      { id: 'region_05_event_01_scene_04', type: 'narration', text: 'test', backdrop: 'ruins' },
+    ]
+    expect(getStoryArtwork(revised, 1).characters[0]).toEqual({
+      privatePath: 'region-05/region-05-npc-02.png',
+      role: 'character',
+    })
   })
 
   it('maps first-region dialogue and prop scenes without exposing later regions', () => {
