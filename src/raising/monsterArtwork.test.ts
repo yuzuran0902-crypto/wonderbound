@@ -17,9 +17,14 @@ describe('getMonsterArtworkPath', () => {
     expect(getMonsterArtworkPath(3, 8)).toBe('monster-03/monster-03-stage-08.png')
   })
 
+  it('maps all eight stages of the fourth companion', () => {
+    expect(getMonsterArtworkPath(4, 1)).toBe('monster-04/monster-04-stage-01.png')
+    expect(getMonsterArtworkPath(4, 8)).toBe('monster-04/monster-04-stage-08.png')
+  })
+
   it('keeps the egg, invalid stages, and later companions on CSS fallback', () => {
     expect(getMonsterArtworkPath(1, 0)).toBeUndefined()
     expect(getMonsterArtworkPath(1, 9)).toBeUndefined()
-    expect(getMonsterArtworkPath(4, 1)).toBeUndefined()
+    expect(getMonsterArtworkPath(5, 1)).toBeUndefined()
   })
 })
