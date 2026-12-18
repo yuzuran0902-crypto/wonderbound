@@ -550,6 +550,17 @@ button:focus-visible {
 
 .quest-form__note { margin: 0; color: #9fafa4; font-size: 0.76rem; line-height: 1.5; }
 
+.quest-approval-panel { margin-bottom: 0.85rem; }
+.quest-approval-empty { position: relative; z-index: 1; margin: 0; color: #9fafa4; font-size: 0.8rem; }
+.quest-approval-list { position: relative; z-index: 1; display: grid; gap: 0.65rem; }
+.quest-approval-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.75rem; border: 1px solid rgb(210 195 151 / 22%); border-radius: 4px; background: rgb(10 30 24 / 46%); }
+.quest-approval-item span { color: #dfc96f; font-size: 0.7rem; }
+.quest-approval-item h2 { margin: 0.25rem 0 0; overflow-wrap: anywhere; font-size: 0.92rem; }
+.quest-approval-item p { margin: 0.3rem 0 0; color: #9fafa4; font-size: 0.72rem; }
+.quest-approval-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem; }
+.quest-approval-actions .primary-button,
+.quest-approval-actions .secondary-button { width: auto; min-height: 2.55rem; margin: 0; padding: 0.45rem 0.7rem; font-size: 0.72rem; }
+
 .quest-filters {
   display: flex;
   margin: 0.2rem -1rem 0.85rem;
@@ -603,10 +614,12 @@ button:focus-visible {
   place-items: center;
   color: #1d3127;
   background: transparent;
-  font-size: 1.2rem;
+  font-size: 0.68rem;
   font-weight: 700;
   cursor: pointer;
 }
+
+.quest-check:disabled { cursor: default; opacity: 0.72; }
 
 .quest-card--completed .quest-check { border-color: #bca85f; background: #d8c878; }
 .quest-card--completed .quest-card__body { opacity: 0.66; }
@@ -1528,7 +1541,63 @@ button:focus-visible {
 .settings-audio .sound-toggle { margin: 0 0 0.6rem; }
 .settings-audio label { display: flex; align-items: center; justify-content: space-between; color: #d8ca9c; font-size: 0.86rem; }
 .settings-audio input[type='range'] { width: 100%; min-height: 2.75rem; accent-color: #d7bd68; }
+.settings-accessibility { display: grid; margin-top: 1rem; border-top: 1px solid var(--line); }
+.settings-accessibility label { display: flex; min-height: 3rem; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); color: #d8ca9c; font-size: 0.86rem; }
+.settings-accessibility input { width: 1.25rem; height: 1.25rem; accent-color: #d7bd68; }
 .settings-card .secondary-button { width: 100%; margin-top: 1rem; }
+
+.monster-history { margin-bottom: 0.85rem; }
+.monster-history__grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
+.monster-history__grid > div { display: grid; min-height: 6.8rem; place-items: center; padding: 0.35rem; border: 1px solid rgb(210 195 151 / 20%); border-radius: 3px; background: rgb(10 28 22 / 46%); }
+.monster-history__grid > div[data-unlocked='false'] { color: #63736a; background: rgb(8 18 15 / 52%); }
+.monster-history__grid .monster-figure { width: 4.6rem; height: 4.6rem; }
+.monster-history__grid small { color: #aaaf9a; font-size: 0.64rem; }
+
+.evolution-overlay { --evolution-duration: 4800ms; position: fixed; z-index: 100; inset: 0; display: grid; min-height: 100svh; place-items: center; overflow: hidden; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); color: #f4e8c5; isolation: isolate; }
+.evolution-overlay__backdrop { position: absolute; z-index: -3; inset: 0; background: radial-gradient(circle at 50% 42%, #314939 0, #101f19 36%, #020706 100%); animation: evolution-darken calc(var(--evolution-duration) * 0.22) ease-out both; }
+.evolution-overlay[data-kind='weapon'] .evolution-overlay__backdrop { background: radial-gradient(circle at 50% 42%, #5d4024 0, #211812 38%, #050403 100%); }
+.evolution-overlay[data-kind='monster'] .evolution-overlay__backdrop { background: radial-gradient(circle at 50% 42%, #42386c 0, #17152e 38%, #05050b 100%); }
+.evolution-overlay__particles { position: absolute; z-index: -1; top: 48%; left: 50%; width: 1px; height: 1px; }
+.evolution-overlay__particles i { --particle-angle: 0deg; --particle-delay: 0ms; position: absolute; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: #f4d47d; box-shadow: 0 0 0.75rem #f4d47d; opacity: 0; animation: evolution-particle calc(var(--evolution-duration) * 0.72) ease-in var(--particle-delay) both; transform: rotate(var(--particle-angle)) translateX(42vw); }
+.evolution-overlay[data-kind='monster'] .evolution-overlay__particles i { background: #b9c5ff; box-shadow: 0 0 0.75rem #a8b8ff; }
+.evolution-overlay__circle { position: absolute; z-index: -2; top: 50%; left: 50%; width: min(72vw, 22rem); aspect-ratio: 1; border: 1px solid rgb(235 210 129 / 58%); border-radius: 50%; box-shadow: inset 0 0 2rem rgb(225 190 98 / 20%), 0 0 2rem rgb(225 190 98 / 20%); opacity: 0; animation: evolution-circle calc(var(--evolution-duration) * 0.62) ease-out calc(var(--evolution-duration) * 0.16) both; transform: translate(-50%, -50%); }
+.evolution-overlay[data-kind='weapon'] .evolution-overlay__circle { border-style: dashed; }
+.evolution-stage,
+.evolution-result { width: min(100%, 36rem); text-align: center; }
+.evolution-stage h2,
+.evolution-result h2 { margin: 0; color: #f6dea0; font-size: clamp(1.4rem, 7vw, 2.15rem); letter-spacing: 0.08em; text-shadow: 0 0 1.25rem rgb(255 227 151 / 45%); }
+.evolution-stage__subject { position: absolute; top: 50%; left: 50%; display: grid; width: min(78vw, 24rem); height: min(52vh, 25rem); place-items: center; transform: translate(-50%, -50%); }
+.evolution-stage__subject--before { animation: evolution-before var(--evolution-duration) ease-in-out both; }
+.evolution-stage__subject--after { opacity: 0; animation: evolution-after var(--evolution-duration) ease-out both; }
+.evolution-stage__subject img,
+.evolution-comparison img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1rem rgb(245 222 158 / 35%)); }
+.evolution-skip { position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); min-height: 2.75rem; padding: 0.5rem 0.8rem; border: 1px solid rgb(235 220 176 / 45%); border-radius: 999px; color: #eee2c2; background: rgb(7 17 14 / 72%); cursor: pointer; }
+.evolution-result { padding: 1rem; }
+.evolution-result > p { margin: 0 0 0.35rem; color: #c9b36d; font-size: 0.68rem; letter-spacing: 0.18em; }
+.evolution-comparison { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; margin: 1.25rem 0; gap: 0.6rem; }
+.evolution-comparison > div { display: grid; min-height: 14rem; grid-template-rows: auto 1fr; place-items: center; padding: 0.65rem; border: 1px solid rgb(221 199 130 / 24%); background: rgb(7 18 14 / 55%); }
+.evolution-comparison span { color: #cfc39f; font-size: 0.7rem; }
+.evolution-comparison b { color: #ead17f; font-size: 1.4rem; }
+.evolution-result > .primary-button { width: min(100%, 18rem); }
+.evolution-weapon-pair { display: grid; width: 100%; height: 100%; grid-template-columns: 1fr 1fr; align-items: center; gap: 0.5rem; }
+.evolution-weapon { position: relative; display: grid; min-width: 0; height: 100%; place-items: center; }
+.evolution-weapon img { max-height: 100%; }
+.evolution-weapon--sword { filter: drop-shadow(0 0 0.7rem rgb(255 177 80 / 28%)); }
+.evolution-weapon--staff { filter: drop-shadow(0 0 0.8rem rgb(112 182 255 / 32%)); }
+.evolution-weapon--sword::before { position: absolute; z-index: -1; width: 76%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 28% 68%, #fff0a1 0 1.5%, transparent 2.5%), radial-gradient(circle at 68% 30%, #ffc45a 0 2%, transparent 3%), radial-gradient(circle at 72% 72%, #ff8738 0 1.8%, transparent 3.2%); content: ''; animation: evolution-forge-sparks calc(var(--evolution-duration) * 0.42) steps(4, end) infinite; }
+.evolution-weapon--staff::before { position: absolute; z-index: -1; width: 72%; aspect-ratio: 1; border: 1px solid rgb(130 205 255 / 60%); border-radius: 50%; box-shadow: inset 0 0 1rem rgb(95 172 255 / 24%), 0 0 1.2rem rgb(95 172 255 / 30%); content: ''; animation: evolution-magic-ring calc(var(--evolution-duration) * 0.58) linear infinite; }
+.evolution-overlay .monster-figure { width: min(68vw, 19rem); height: min(44vh, 20rem); }
+.evolution-overlay[data-compact='true'] .evolution-overlay__particles,
+.evolution-overlay[data-compact='true'] .evolution-overlay__circle,
+.evolution-overlay[data-compact='true'] .evolution-weapon::before { display: none; }
+
+@keyframes evolution-darken { from { opacity: 0; } to { opacity: 1; } }
+@keyframes evolution-particle { 0% { opacity: 0; } 28% { opacity: 0.78; } 100% { opacity: 0; transform: rotate(var(--particle-angle)) translateX(0); } }
+@keyframes evolution-circle { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0); } 55% { opacity: 0.72; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12) rotate(70deg); } }
+@keyframes evolution-before { 0%, 30% { opacity: 1; filter: brightness(1); transform: translate(-50%, -50%) scale(1); } 65% { opacity: 0.9; filter: brightness(2.25); transform: translate(-50%, -50%) scale(1.06); } 82%, 100% { opacity: 0; filter: brightness(2.6); transform: translate(-50%, -50%) scale(0.88); } }
+@keyframes evolution-after { 0%, 70% { opacity: 0; filter: brightness(2); transform: translate(-50%, -50%) scale(0.82); } 88%, 100% { opacity: 1; filter: brightness(1); transform: translate(-50%, -50%) scale(1); } }
+@keyframes evolution-forge-sparks { 0% { opacity: 0.25; transform: rotate(0) scale(0.8); } 55% { opacity: 1; transform: rotate(8deg) scale(1.06); } 100% { opacity: 0.35; transform: rotate(18deg) scale(0.9); } }
+@keyframes evolution-magic-ring { from { opacity: 0.35; transform: rotate(0) scale(0.85); } 50% { opacity: 0.85; transform: rotate(180deg) scale(1.04); } to { opacity: 0.35; transform: rotate(360deg) scale(0.85); } }
 
 .invite-panel {
   margin-top: 0.8rem;
@@ -1568,6 +1637,10 @@ button:focus-visible {
 }
 
 @media (max-width: 380px) {
+  .quest-approval-item { grid-template-columns: 1fr; }
+  .quest-approval-actions { justify-content: stretch; }
+  .quest-approval-actions .primary-button,
+  .quest-approval-actions .secondary-button { flex: 1 1 8rem; }
   .brand-lockup h1 { font-size: 1.85rem; letter-spacing: 0.035em; }
   .game-navigation__item { font-size: 0.67rem; }
   .raising-panel { grid-template-columns: 6rem 1fr; }

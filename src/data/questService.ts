@@ -1,5 +1,5 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import type { Quest, QuestCompletion, QuestState, QuestType } from '../types/quest'
+import type { Quest, QuestApprovalRequest, QuestApprovalStatus, QuestCompletion, QuestState, QuestType } from '../types/quest'
 import { supabase } from './supabase'
 
 type QuestRow = {
@@ -21,6 +21,19 @@ type CompletionRow = {
   completed_at: string
 }
 
+type ApprovalRow = {
+  id: string
+  quest_id: string
+  room_id: string
+  period_key: string
+  xp_pending: number
+  requested_by: string
+  status: QuestApprovalStatus
+  requested_at: string
+  reviewed_by: string | null
+  reviewed_at: string | null
+}
+
 function getClient() {
   if (!supabase) throw new Error('Supabase is not configured')
   return supabase
@@ -28,19 +41,22 @@ function getClient() {
 
 export async function getQuestState(roomId: string): Promise<QuestState> {
   const client = getClient()
-  const [questResult, completionResult, progressResult] = await Promise.all([
+  const [questResult, completionResult, approvalResult, progressResult] = await Promise.all([
     client.from('quests').select('*').eq('room_id', roomId).order('created_at'),
     client.from('quest_completions').select('*').eq('room_id', roomId).order('completed_at'),
+    client.from('quest_approval_requests').select('*').eq('room_id', roomId).order('requested_at'),
     client.from('adventure_progress').select('total_xp').eq('room_id', roomId).maybeSingle(),
   ])
 
   if (questResult.error) throw questResult.error
   if (completionResult.error) throw completionResult.error
+  if (approvalResult.error) throw approvalResult.error
   if (progressResult.error) throw progressResult.error
 
   return {
     quests: ((questResult.data ?? []) as QuestRow[]).map(mapQuest),
     completions: ((completionResult.data ?? []) as CompletionRow[]).map(mapCompletion),
+    approvalRequests: ((approvalResult.data ?? []) as ApprovalRow[]).map(mapApproval),
     totalXp: progressResult.data?.total_xp ?? 0,
   }
 }
@@ -68,13 +84,28 @@ export async function deleteQuest(questId: string) {
   if (error) throw error
 }
 
-export async function completeQuest(questId: string) {
-  const { error } = await getClient().rpc('complete_quest', { p_quest_id: questId })
+export async function requestQuestCompletion(questId: string) {
+  const { error } = await getClient().rpc('request_quest_completion', { p_quest_id: questId })
   if (error) throw error
 }
 
-export async function undoQuestCompletion(questId: string) {
-  const { error } = await getClient().rpc('undo_quest_completion', { p_quest_id: questId })
+export async function approveQuestRequest(requestId: string) {
+  const { error } = await getClient().rpc('approve_quest_request', { p_request_id: requestId })
+  if (error) throw error
+}
+
+export async function approveAllQuestRequests(roomId: string) {
+  const { error } = await getClient().rpc('approve_all_quest_requests', { p_room_id: roomId })
+  if (error) throw error
+}
+
+export async function rejectQuestRequest(requestId: string) {
+  const { error } = await getClient().rpc('reject_quest_request', { p_request_id: requestId })
+  if (error) throw error
+}
+
+export async function cancelQuestRequest(requestId: string) {
+  const { error } = await getClient().rpc('cancel_quest_request', { p_request_id: requestId })
   if (error) throw error
 }
 
@@ -83,8 +114,24 @@ export function subscribeToQuests(roomId: string, onChange: () => void): Realtim
     .channel(`quests:${roomId}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'quests', filter: `room_id=eq.${roomId}` }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'quest_completions', filter: `room_id=eq.${roomId}` }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'quest_approval_requests', filter: `room_id=eq.${roomId}` }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'adventure_progress', filter: `room_id=eq.${roomId}` }, onChange)
     .subscribe()
+}
+
+function mapApproval(row: ApprovalRow): QuestApprovalRequest {
+  return {
+    id: row.id,
+    questId: row.quest_id,
+    roomId: row.room_id,
+    periodKey: row.period_key,
+    xpPending: row.xp_pending,
+    requestedBy: row.requested_by,
+    status: row.status,
+    requestedAt: row.requested_at,
+    reviewedBy: row.reviewed_by,
+    reviewedAt: row.reviewed_at,
+  }
 }
 
 export async function unsubscribeFromQuests(channel: RealtimeChannel) {

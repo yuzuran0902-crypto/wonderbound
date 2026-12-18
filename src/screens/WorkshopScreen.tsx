@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { EvolutionOverlay } from '../components/EvolutionOverlay'
 import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { getJapanDateKey } from '../config/story'
-import { getWeaponStage, getWeaponStageNames, MAX_WEAPON_STAGE } from '../config/workshop'
+import { getWeaponMaterial, getWeaponStage, getWeaponStageNames, MAX_WEAPON_STAGE } from '../config/workshop'
 import { getPrivateArtworkUrl } from '../data/artworkService'
 import type { useWorkshopState } from '../workshop/useWorkshopState'
 import { getWeaponArtwork, type WeaponArtworkType } from '../workshop/weaponArtwork'
@@ -14,6 +15,20 @@ export function WorkshopScreen({ workshop }: { workshop: WorkshopController }) {
   const [formRecord, setFormRecord] = useState<CraftRecord | 'new' | null>(null)
   const stage = getWeaponStage(workshop.records)
   const names = getWeaponStageNames(stage)
+  const [evolution, setEvolution] = useState<{ from: number; to: number } | null>(null)
+  const previousStage = useRef(stage)
+  const stageInitialized = useRef(false)
+
+  useEffect(() => {
+    if (workshop.isLoading) return
+    if (!stageInitialized.current) {
+      stageInitialized.current = true
+      previousStage.current = stage
+      return
+    }
+    if (stage > previousStage.current) setEvolution({ from: previousStage.current, to: stage })
+    previousStage.current = stage
+  }, [stage, workshop.isLoading])
 
   return (
     <main className="screen">
@@ -67,7 +82,38 @@ export function WorkshopScreen({ workshop }: { workshop: WorkshopController }) {
           workshop={workshop}
         />
       ) : null}
+      {evolution ? (
+        <EvolutionOverlay
+          after={<WeaponEvolutionPair stage={evolution.to} />}
+          afterLabel={`進化段階 ${evolution.to}`}
+          before={<WeaponEvolutionPair stage={evolution.from} />}
+          beforeLabel={`進化段階 ${evolution.from}`}
+          intensity={evolution.to}
+          kind="weapon"
+          onClose={() => setEvolution(null)}
+        />
+      ) : null}
     </main>
+  )
+}
+
+function WeaponEvolutionPair({ stage }: { stage: number }) {
+  return (
+    <div className="evolution-weapon-pair">
+      <EvolutionWeapon type="sword" stage={stage} />
+      <EvolutionWeapon type="staff" stage={stage} />
+    </div>
+  )
+}
+
+function EvolutionWeapon({ stage, type }: { stage: number; type: WeaponArtworkType }) {
+  const artwork = getWeaponArtwork(type, stage)
+  const privateUrl = usePrivateWeaponArtworkUrl(artwork?.privatePath)
+  const url = artwork?.publicPath ? `${import.meta.env.BASE_URL}${artwork.publicPath}` : privateUrl
+  return (
+    <span className={`evolution-weapon evolution-weapon--${type}`}>
+      {url ? <img alt="" src={url} /> : <i className={`weapon-icon weapon-icon--${type}`} data-stage={stage} />}
+    </span>
   )
 }
 
@@ -98,7 +144,7 @@ function WeaponCard({ color, name, owner, stage, type }: {
       )}
       <p className="weapon-card__owner">{owner}</p>
       <h2>{name}</h2>
-      <p className="panel__note">進化段階 {stage}</p>
+      <p className="panel__note">進化段階 {stage}・素材：{getWeaponMaterial(stage)}</p>
     </Panel>
   )
 }

@@ -3,6 +3,7 @@ import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { getQuestPeriodKey } from '../config/questPeriods'
 import { QUEST_TYPE_CONFIG, QUEST_TYPES, XP_PER_LEVEL } from '../config/quests'
+import { getPendingQuestRequests, getQuestRequestForPeriod, getRequestsForPartnerReview } from '../quests/questApproval'
 import type { useQuestState } from '../quests/useQuestState'
 import type { Quest, QuestType } from '../types/quest'
 
@@ -23,6 +24,14 @@ export function JournalScreen({ journal }: JournalScreenProps) {
       ))
       .map((quest) => quest.id),
   ), [journal.completions, journal.quests])
+  const pendingRequests = useMemo(
+    () => getPendingQuestRequests(journal.approvalRequests),
+    [journal.approvalRequests],
+  )
+  const requestsForMyReview = useMemo(
+    () => getRequestsForPartnerReview(journal.approvalRequests, journal.currentUserId),
+    [journal.approvalRequests, journal.currentUserId],
+  )
   const visibleQuests = journal.quests.filter((quest) => filter === 'all' || quest.type === filter)
   const progressPercent = journal.isMaxLevel ? 100 : (journal.xpIntoLevel / XP_PER_LEVEL) * 100
 
@@ -86,6 +95,43 @@ export function JournalScreen({ journal }: JournalScreenProps) {
         </p>
       </Panel>
 
+      <Panel className="quest-approval-panel" title={`承認待ち ${pendingRequests.length}件`}>
+        {pendingRequests.length === 0 ? (
+          <p className="quest-approval-empty">現在、確認待ちの申請はありません。</p>
+        ) : (
+          <div className="quest-approval-list">
+            {pendingRequests.map((request) => {
+              const quest = journal.quests.find((item) => item.id === request.questId)
+              const isMine = request.requestedBy === journal.currentUserId
+              return (
+                <article className="quest-approval-item" key={request.id}>
+                  <div>
+                    <span>{isMine ? '相手の確認待ち' : 'あなたの確認待ち'}</span>
+                    <h2>{quest?.title ?? '削除されたクエスト'}</h2>
+                    <p>申請時の報酬：{request.xpPending} XP</p>
+                  </div>
+                  <div className="quest-approval-actions">
+                    {isMine ? (
+                      <button className="secondary-button" onClick={() => void journal.actions.cancelRequest(request.id).catch(() => undefined)} type="button">申請を取り消す</button>
+                    ) : (
+                      <>
+                        <button className="primary-button" onClick={() => void journal.actions.approveRequest(request.id).catch(() => undefined)} type="button">承認する</button>
+                        <button className="secondary-button" onClick={() => void journal.actions.rejectRequest(request.id).catch(() => undefined)} type="button">差し戻す</button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
+            {requestsForMyReview.length > 1 ? (
+              <button className="primary-button primary-button--wide" onClick={() => void journal.actions.approveAll().catch(() => undefined)} type="button">
+                内容を確認して{requestsForMyReview.length}件を一括承認
+              </button>
+            ) : null}
+          </div>
+        )}
+      </Panel>
+
       <Panel className="quest-form-panel" title="新しいクエストを書く">
         <form className="quest-form" onSubmit={addQuest}>
           <label htmlFor="quest-title">クエスト名</label>
@@ -138,8 +184,16 @@ export function JournalScreen({ journal }: JournalScreenProps) {
         {visibleQuests.map((quest) => {
           const config = QUEST_TYPE_CONFIG[quest.type]
           const isCompleted = completedQuestIds.has(quest.id)
+          const periodKey = getQuestPeriodKey(quest.type)
+          const approval = getQuestRequestForPeriod(journal.approvalRequests, quest.id, periodKey)
+          const isPending = approval?.status === 'pending'
+          const isMyRequest = isPending && approval.requestedBy === journal.currentUserId
           if (editingQuest?.id === quest.id) {
             const hasCompletionHistory = journal.completions.some((completion) => completion.questId === quest.id)
+            const hasPendingApproval = journal.approvalRequests.some(
+              (request) => request.questId === quest.id && request.status === 'pending',
+            )
+            const isTypeLocked = hasCompletionHistory || hasPendingApproval
             return (
               <Panel className="quest-card quest-card--editing" key={quest.id}>
                 <form className="quest-form" onSubmit={saveEdit}>
@@ -153,7 +207,7 @@ export function JournalScreen({ journal }: JournalScreenProps) {
                   />
                   <label htmlFor={`edit-type-${quest.id}`}>種類</label>
                   <select
-                    disabled={hasCompletionHistory}
+                    disabled={isTypeLocked}
                     id={`edit-type-${quest.id}`}
                     onChange={(event) => setEditingQuest({ ...editingQuest, type: event.target.value as QuestType })}
                     value={editingQuest.type}
@@ -162,7 +216,7 @@ export function JournalScreen({ journal }: JournalScreenProps) {
                       <option key={questType} value={questType}>{QUEST_TYPE_CONFIG[questType].label}</option>
                     ))}
                   </select>
-                  {hasCompletionHistory ? <p className="quest-form__note">達成記録があるため、種類は固定されています。</p> : null}
+                  {isTypeLocked ? <p className="quest-form__note">達成記録または承認待ちがあるため、種類は固定されています。</p> : null}
                   <div className="quest-card__actions">
                     <button className="secondary-button" disabled={isSubmitting} type="submit">保存</button>
                     <button className="text-button" onClick={() => setEditingQuest(null)} type="button">戻る</button>
@@ -175,12 +229,23 @@ export function JournalScreen({ journal }: JournalScreenProps) {
           return (
             <Panel className={`quest-card${isCompleted ? ' quest-card--completed' : ''}`} key={quest.id}>
               <button
-                aria-label={isCompleted ? `${quest.title}の達成を取り消す` : `${quest.title}を達成する`}
+                aria-label={isCompleted
+                  ? `${quest.title}は承認済みです`
+                  : isMyRequest
+                    ? `${quest.title}の達成申請を取り消す`
+                    : `${quest.title}の達成を申請する`}
                 className="quest-check"
-                onClick={() => void (isCompleted ? journal.actions.undo(quest.id) : journal.actions.complete(quest.id)).catch(() => undefined)}
+                disabled={isCompleted || (isPending && !isMyRequest)}
+                onClick={() => {
+                  if (isMyRequest && approval) {
+                    void journal.actions.cancelRequest(approval.id).catch(() => undefined)
+                  } else if (!isCompleted && !isPending) {
+                    void journal.actions.requestCompletion(quest.id).catch(() => undefined)
+                  }
+                }}
                 type="button"
               >
-                {isCompleted ? '✓' : ''}
+                {isCompleted ? '✓' : isPending ? '…' : '申請'}
               </button>
               <div className="quest-card__body">
                 <div className="quest-card__meta">
@@ -188,7 +253,15 @@ export function JournalScreen({ journal }: JournalScreenProps) {
                   <strong>+{config.xp} XP</strong>
                 </div>
                 <h2>{quest.title}</h2>
-                <p>{isCompleted ? '達成済み・もう一度押すと取り消せます' : config.note}</p>
+                <p>{isCompleted
+                  ? '承認済み・共有経験値へ加算済み'
+                  : isMyRequest
+                    ? '相手の承認待ち・ボタンから申請を取り消せます'
+                    : isPending
+                      ? '相手が申請済み・承認待ち一覧で確認できます'
+                      : approval?.status === 'rejected'
+                        ? '差し戻し済み・内容を確認して再申請できます'
+                        : config.note}</p>
               </div>
               <div className="quest-card__menu">
                 <button onClick={() => setEditingQuest(quest)} type="button">編集</button>

@@ -1,4 +1,4 @@
-export type GameSound = 'navigate' | 'story' | 'confirm' | 'battle'
+export type GameSound = 'navigate' | 'story' | 'confirm' | 'battle' | 'evolution'
 
 export type SoundTone = {
   midi: number
@@ -44,6 +44,12 @@ export const SOUND_PATTERNS: Record<GameSound, readonly SoundTone[]> = {
     { midi: 50, offset: 0, duration: 0.1, gain: 0.038, wave: 'sawtooth' },
     { midi: 45, offset: 0.07, duration: 0.13, gain: 0.035, wave: 'square' },
     { midi: 55, offset: 0.16, duration: 0.18, gain: 0.028, wave: 'triangle' },
+  ],
+  evolution: [
+    { midi: 60, offset: 0, duration: 0.16, gain: 0.026, wave: 'sine' },
+    { midi: 67, offset: 0.12, duration: 0.2, gain: 0.028, wave: 'triangle' },
+    { midi: 72, offset: 0.26, duration: 0.18, gain: 0.03, wave: 'sine' },
+    { midi: 79, offset: 0.44, duration: 0.2, gain: 0.025, wave: 'triangle' },
   ],
 }
 

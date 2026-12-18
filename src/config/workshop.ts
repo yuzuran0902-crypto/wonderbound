@@ -12,6 +12,8 @@ export const WEAPON_STAGES = [
   { sword: 'ふたりの剣', staff: 'ふたりの杖' },
 ] as const
 
+export const WEAPON_MATERIALS = ['木', '石', '銅', '鋼鉄', '黄金', '魔法結晶', 'ダイヤモンド'] as const
+
 export function getWeaponStage(records: CraftRecord[] | number) {
   const count = typeof records === 'number' ? records : records.length
   return Math.min(MAX_WEAPON_STAGE, Math.max(1, count + 1))
@@ -19,4 +21,8 @@ export function getWeaponStage(records: CraftRecord[] | number) {
 
 export function getWeaponStageNames(stage: number) {
   return WEAPON_STAGES[Math.min(MAX_WEAPON_STAGE, Math.max(1, stage)) - 1]
+}
+
+export function getWeaponMaterial(stage: number) {
+  return WEAPON_MATERIALS[Math.min(MAX_WEAPON_STAGE, Math.max(1, stage)) - 1]
 }

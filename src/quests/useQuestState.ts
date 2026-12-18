@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getLevelProgress } from '../config/quests'
 import {
-  completeQuest,
+  approveAllQuestRequests,
+  approveQuestRequest,
+  cancelQuestRequest,
   createQuest,
   deleteQuest,
   getQuestState,
+  rejectQuestRequest,
+  requestQuestCompletion,
   subscribeToQuests,
-  undoQuestCompletion,
   unsubscribeFromQuests,
   updateQuest,
 } from '../data/questService'
 import type { QuestState, QuestType } from '../types/quest'
 
-const EMPTY_STATE: QuestState = { quests: [], completions: [], totalXp: 0 }
+const EMPTY_STATE: QuestState = { quests: [], completions: [], approvalRequests: [], totalXp: 0 }
 
 export function useQuestState(roomId: string, userId: string) {
   const [state, setState] = useState<QuestState>(EMPTY_STATE)
@@ -51,8 +54,8 @@ export function useQuestState(roomId: string, userId: string) {
       const message = actionError instanceof Error ? actionError.message : ''
       if (message.includes('duplicate key')) {
         setError('このクエストは、今回の期間ですでに達成済みです。')
-      } else if (message.includes('Completed quest type cannot be changed')) {
-        setError('達成記録のあるクエストは、種類を変更できません。')
+      } else if (message.includes('completion history or pending approval') || message.includes('Completed quest type cannot be changed')) {
+        setError('達成記録または承認待ちのあるクエストは、種類を変更できません。')
       } else {
         setError('手帳を更新できませんでした。少し待ってからもう一度お試しください。')
       }
@@ -64,13 +67,17 @@ export function useQuestState(roomId: string, userId: string) {
     create: (title: string, type: QuestType) => runAction(() => createQuest(roomId, userId, title, type)),
     update: (questId: string, title: string, type: QuestType) => runAction(() => updateQuest(questId, title, type)),
     remove: (questId: string) => runAction(() => deleteQuest(questId)),
-    complete: (questId: string) => runAction(() => completeQuest(questId)),
-    undo: (questId: string) => runAction(() => undoQuestCompletion(questId)),
+    requestCompletion: (questId: string) => runAction(() => requestQuestCompletion(questId)),
+    approveRequest: (requestId: string) => runAction(() => approveQuestRequest(requestId)),
+    approveAll: () => runAction(() => approveAllQuestRequests(roomId)),
+    rejectRequest: (requestId: string) => runAction(() => rejectQuestRequest(requestId)),
+    cancelRequest: (requestId: string) => runAction(() => cancelQuestRequest(requestId)),
   }), [roomId, runAction, userId])
 
   return {
     ...state,
     ...getLevelProgress(state.totalXp),
+    currentUserId: userId,
     actions,
     error,
     isLoading,

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { getWeaponStage, getWeaponStageNames, MAX_WEAPON_STAGE } from './workshop'
+import { getWeaponMaterial, getWeaponStage, getWeaponStageNames, MAX_WEAPON_STAGE, WEAPON_MATERIALS } from './workshop'
 
 describe('weapon evolution', () => {
+  it('uses a distinct structural material for every stage', () => {
+    expect(WEAPON_MATERIALS).toEqual(['木', '石', '銅', '鋼鉄', '黄金', '魔法結晶', 'ダイヤモンド'])
+    expect(getWeaponMaterial(1)).toBe('木')
+    expect(getWeaponMaterial(7)).toBe('ダイヤモンド')
+  })
+
   it('starts at stage one and gains one stage per craft record', () => {
     expect(getWeaponStage(0)).toBe(1)
     expect(getWeaponStage(1)).toBe(2)

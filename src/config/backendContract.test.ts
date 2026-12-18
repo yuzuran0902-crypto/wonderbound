@@ -42,4 +42,17 @@ describe('frontend and database progression contract', () => {
     expect(migrations).toMatch(/create table public\.story_choices[\s\S]*?primary key \(room_id, event_key\)/i)
     expect(migrations).toMatch(/on conflict \(room_id, event_key\) do nothing/i)
   })
+
+  it('requires a different room member to approve quest XP atomically', () => {
+    expect(migrations).toMatch(/create table public\.quest_approval_requests[\s\S]*?unique \(quest_id, period_key\)/i)
+    expect(migrations).toMatch(/if v_request\.requested_by = p_reviewer then[\s\S]*?cannot approve their own quest/i)
+    expect(migrations).toMatch(/insert into public\.quest_completions[\s\S]*?insert into public\.adventure_progress/i)
+    expect(migrations).toMatch(/create or replace function public\.complete_quest[\s\S]*?Partner approval is required/i)
+  })
+
+  it('serializes duplicate and batch quest approvals', () => {
+    expect(migrations).toMatch(/select \* into v_request from public\.quest_approval_requests[\s\S]*?for update/i)
+    expect(migrations).toMatch(/for update skip locked/i)
+    expect(migrations).toMatch(/status = 'pending' and requested_by <> auth\.uid\(\)/i)
+  })
 })

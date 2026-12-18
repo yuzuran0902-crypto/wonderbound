@@ -1,5 +1,6 @@
 import { SoundToggle } from '../components/SoundToggle'
 import { useGameAudio } from '../audio/audioStore'
+import { useDisplayPreferences } from '../config/displayPreferences'
 import type { CharacterKey } from '../types/room'
 
 const CHARACTER_LABELS: Record<CharacterKey, string> = {
@@ -13,6 +14,7 @@ export function SettingsScreen({ characterKey, onClose, onSignOut }: {
   onSignOut: () => Promise<void>
 }) {
   const { effectsVolume, musicVolume, setEffectsVolume, setMusicVolume } = useGameAudio()
+  const { powerSaving, reducedMotionSetting, setPowerSaving, setReducedMotion } = useDisplayPreferences()
 
   return (
     <div aria-labelledby="settings-title" aria-modal="true" className="settings-screen" role="dialog">
@@ -31,7 +33,11 @@ export function SettingsScreen({ characterKey, onClose, onSignOut }: {
             <label htmlFor="effects-volume"><span>効果音量</span><strong>{Math.round(effectsVolume * 100)}%</strong></label>
             <input id="effects-volume" max="100" min="0" onChange={(event) => setEffectsVolume(Number(event.target.value) / 100)} type="range" value={Math.round(effectsVolume * 100)} />
           </div>
-          <p className="panel__note">音量とミュート設定は、この端末に保存されます。</p>
+          <div className="settings-accessibility">
+            <label><span>動きを減らす</span><input checked={reducedMotionSetting} onChange={(event) => setReducedMotion(event.target.checked)} type="checkbox" /></label>
+            <label><span>省電力モード</span><input checked={powerSaving} onChange={(event) => setPowerSaving(event.target.checked)} type="checkbox" /></label>
+          </div>
+          <p className="panel__note">音量、ミュート、表示設定は、この端末に保存されます。</p>
           <button className="secondary-button" onClick={() => void onSignOut()} type="button">ログアウト</button>
         </div>
       </section>

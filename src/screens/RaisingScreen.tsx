@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { EvolutionOverlay } from '../components/EvolutionOverlay'
 import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import {
@@ -31,6 +32,26 @@ export function RaisingScreen({ partnerName, raising }: { partnerName: string; r
   const stage = activeMonster ? getMonsterGrowthStage(activeMonster, raising.answers) : 0
   const artworkPath = activeMonster ? getMonsterArtworkPath(activeMonster.index, stage) : undefined
   const artworkUrl = usePrivateArtworkUrl(artworkPath)
+  const [evolution, setEvolution] = useState<{ from: number; to: number; kind: 'monster' | 'growth' } | null>(null)
+  const previousStage = useRef(stage)
+  const stageInitialized = useRef(false)
+
+  useEffect(() => {
+    if (raising.isLoading) return
+    if (!stageInitialized.current) {
+      stageInitialized.current = true
+      previousStage.current = stage
+      return
+    }
+    if (stage > previousStage.current && previousStage.current > 0) {
+      setEvolution({
+        from: previousStage.current,
+        to: stage,
+        kind: stage === 4 || stage === 7 ? 'monster' : 'growth',
+      })
+    }
+    previousStage.current = stage
+  }, [raising.isLoading, stage])
 
   if (!activeMonster) {
     return (
@@ -131,8 +152,44 @@ export function RaisingScreen({ partnerName, raising }: { partnerName: string; r
 
       {raising.error ? <p className="form-error journal-error" role="alert">{raising.error}</p> : null}
       {raising.isLoading ? <p className="screen-footnote">育成の記録を読み込んでいます。</p> : null}
+      <MonsterGrowthHistory monsterIndex={activeMonster.index} stage={stage} />
       <MonsterArchive answers={raising.answers} />
+      {evolution ? (
+        <EvolutionOverlay
+          after={<MonsterStageFigure monsterIndex={activeMonster.index} stage={evolution.to} />}
+          afterLabel={`成長段階 ${evolution.to}`}
+          before={<MonsterStageFigure monsterIndex={activeMonster.index} stage={evolution.from} />}
+          beforeLabel={`成長段階 ${evolution.from}`}
+          intensity={evolution.to}
+          kind={evolution.kind}
+          onClose={() => setEvolution(null)}
+        />
+      ) : null}
     </main>
+  )
+}
+
+function MonsterStageFigure({ monsterIndex, stage }: { monsterIndex: number; stage: number }) {
+  const url = usePrivateArtworkUrl(getMonsterArtworkPath(monsterIndex, stage))
+  return <MonsterFigure artworkUrl={url} stage={stage} />
+}
+
+function MonsterGrowthHistory({ monsterIndex, stage }: { monsterIndex: number; stage: number }) {
+  return (
+    <Panel className="monster-history" title="成長の記録">
+      <div className="monster-history__grid">
+        {Array.from({ length: 8 }, (_, index) => {
+          const itemStage = index + 1
+          const unlocked = itemStage <= stage
+          return (
+            <div data-unlocked={unlocked} key={itemStage}>
+              {unlocked ? <MonsterStageFigure monsterIndex={monsterIndex} stage={itemStage} /> : <span aria-label="未解放">?</span>}
+              <small>段階 {itemStage}</small>
+            </div>
+          )
+        })}
+      </div>
+    </Panel>
   )
 }
 

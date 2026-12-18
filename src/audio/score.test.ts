@@ -16,7 +16,7 @@ describe('game audio score', () => {
   })
 
   it('provides short, quiet patterns for every required effect', () => {
-    expect(Object.keys(SOUND_PATTERNS)).toEqual(['navigate', 'story', 'confirm', 'battle'])
+    expect(Object.keys(SOUND_PATTERNS)).toEqual(['navigate', 'story', 'confirm', 'battle', 'evolution'])
     Object.values(SOUND_PATTERNS).flat().forEach((tone) => {
       expect(tone.duration).toBeLessThanOrEqual(0.2)
       expect(tone.gain).toBeLessThan(0.05)
