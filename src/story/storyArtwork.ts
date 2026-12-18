@@ -312,5 +312,64 @@ export function getStoryArtwork(content: StoryEventContent, sceneIndex: number):
     }
   }
 
+  if (content.eventKey.startsWith('region_07_')) {
+    const npcOneSceneIds = new Set([
+      'region_07_event_01_scene_02',
+      'region_07_event_01_scene_04',
+      'region_07_event_02_scene_02',
+      'region_07_event_03_scene_03',
+      'region_07_event_03_insert_04',
+      'region_07_event_04_scene_02',
+    ])
+    const npcTwoSceneIds = new Set(['region_07_event_02_insert_02'])
+    const encounterSceneIds = new Set([
+      'region_07_event_03_scene_01',
+      'region_07_event_03_scene_02',
+      'region_07_event_03_insert_01',
+      'region_07_event_03_insert_02',
+    ])
+    const propOneSceneIds = new Set([
+      'region_07_event_01_scene_01',
+      'region_07_event_01_insert_01',
+      'region_07_event_01_insert_03',
+      'region_07_event_03_scene_04',
+      'region_07_event_04_scene_01',
+      'region_07_event_04_scene_04',
+    ])
+    const propTwoSceneIds = new Set([
+      'region_07_event_01_scene_05',
+      'region_07_event_02_insert_04',
+      'region_07_event_04_scene_03',
+    ])
+    const propThreeSceneIds = new Set([
+      'region_07_event_02_insert_03',
+      'region_07_event_02_scene_05',
+      'region_07_event_03_insert_03',
+      'region_07_event_03_scene_05',
+      'region_07_event_04_insert_03',
+    ])
+    const characters = npcOneSceneIds.has(sceneId)
+      ? [regionAsset('region-07', 'region-07-npc-01.png', 'character')]
+      : npcTwoSceneIds.has(sceneId)
+        ? [regionAsset('region-07', 'region-07-npc-02.png', 'character')]
+        : encounterSceneIds.has(sceneId)
+          ? [regionAsset('region-07', 'region-07-encounter-01.png', 'encounter')]
+          : propOneSceneIds.has(sceneId)
+            ? [regionAsset('region-07', 'region-07-prop-01.png', 'prop')]
+            : propTwoSceneIds.has(sceneId)
+              ? [regionAsset('region-07', 'region-07-prop-02.png', 'prop')]
+              : propThreeSceneIds.has(sceneId)
+                ? [regionAsset('region-07', 'region-07-prop-03.png', 'prop')]
+                : []
+    return {
+      background: {
+        privatePath: content.scenes[sceneIndex]?.backdrop === 'night'
+          ? 'region-07/region-07-background-02.png'
+          : 'region-07/region-07-background-01.png',
+      },
+      characters,
+    }
+  }
+
   return { characters: [] }
 }
