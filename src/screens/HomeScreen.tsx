@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
+import { WeaponLoadout } from '../components/WeaponLoadout'
 import type { RoomState } from '../types/room'
 
 type HomeScreenProps = {
   level: number
   room: RoomState
   totalXp: number
+  weaponStage: number
 }
 
-export function HomeScreen({ level, room, totalXp }: HomeScreenProps) {
+export function HomeScreen({ level, room, totalXp, weaponStage }: HomeScreenProps) {
   const [hasCopied, setHasCopied] = useState(false)
   const partner = room.members.find((member) => member.role === 'member')
 
@@ -37,6 +39,7 @@ export function HomeScreen({ level, room, totalXp }: HomeScreenProps) {
           <span className="camp-scene__fire" />
           <img className="camp-scene__hero camp-scene__hero--blue" src={`${import.meta.env.BASE_URL}assets/characters/protagonist-blue.png`} />
         </div>
+        <WeaponLoadout className="camp-scene__loadout" stage={weaponStage} />
         <p className="camp-scene__caption">小さな火を囲んで、旅立ちの日を待っている。</p>
       </Panel>
       <div className="status-grid">

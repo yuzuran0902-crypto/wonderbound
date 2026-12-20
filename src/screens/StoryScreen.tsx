@@ -11,7 +11,7 @@ import type { StoryEventConfig } from '../config/story'
 
 type StoryController = ReturnType<typeof useStoryProgress>
 
-export function StoryScreen({ level, story }: { level: number; story: StoryController }) {
+export function StoryScreen({ level, story, weaponStage }: { level: number; story: StoryController; weaponStage: number }) {
   const { play } = useGameAudio()
   const firstAvailableRegion = REGIONS.find((region) => isRegionDateUnlocked(region)) ?? REGIONS[0]
   const [selectedRegionId, setSelectedRegionId] = useState(firstAvailableRegion.id)
@@ -151,6 +151,7 @@ export function StoryScreen({ level, story }: { level: number; story: StoryContr
           key={activeContent.eventKey}
           onChoose={(choiceKey) => story.choose(activeContent.eventKey, choiceKey)}
           onClose={() => setActiveContent(null)}
+          weaponStage={weaponStage}
         />
       ) : null}
     </main>

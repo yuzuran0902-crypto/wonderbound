@@ -18,6 +18,7 @@ import { useStoryProgress } from './story/useStoryProgress'
 import type { ScreenId } from './types/navigation'
 import type { RoomState } from './types/room'
 import { useWorkshopState } from './workshop/useWorkshopState'
+import { getWeaponStage } from './config/workshop'
 
 export function AuthenticatedGame() {
   return (
@@ -67,13 +68,14 @@ function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
   const raising = useRaisingState(room.id)
   const story = useStoryProgress(room.id, userId)
   const workshop = useWorkshopState(room.id, userId)
+  const weaponStage = getWeaponStage(workshop.records)
   const partnerName = room.members.find((member) => member.userId !== userId)?.displayName ?? '相手'
   const characterKey = room.members.find((member) => member.userId === userId)?.characterKey
 
   const screens: Record<ScreenId, React.ReactNode> = {
-    home: <HomeScreen level={journal.level} room={room} totalXp={journal.totalXp} />,
+    home: <HomeScreen level={journal.level} room={room} totalXp={journal.totalXp} weaponStage={weaponStage} />,
     journal: <JournalScreen journal={journal} />,
-    story: <StoryScreen level={journal.level} story={story} />,
+    story: <StoryScreen level={journal.level} story={story} weaponStage={weaponStage} />,
     raising: <RaisingScreen partnerName={partnerName} raising={raising} />,
     workshop: <WorkshopScreen workshop={workshop} />,
   }

@@ -4,6 +4,7 @@ import { getMonsterArtworkPath } from './monsterArtwork'
 describe('getMonsterArtworkPath', () => {
   it('maps all eight stages of the first companion', () => {
     expect(getMonsterArtworkPath(1, 1)).toBe('monster-01/monster-01-stage-01.png')
+    expect(getMonsterArtworkPath(1, 7)).toBe('monster-01/monster-01-stage-07-v2.png')
     expect(getMonsterArtworkPath(1, 8)).toBe('monster-01/monster-01-stage-08.png')
   })
 

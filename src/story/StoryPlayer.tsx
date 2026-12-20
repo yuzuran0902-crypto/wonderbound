@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useGameAudio } from '../audio/audioStore'
+import { WeaponLoadout } from '../components/WeaponLoadout'
 import { getPrivateArtworkUrl } from '../data/artworkService'
 import type { StoryEventContent, StoryOption } from '../types/story'
 import { getBattleEffectPaths } from './battleEffects'
 import { getStoryArtwork } from './storyArtwork'
 
-export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
+export function StoryPlayer({ content, initialChoice, onChoose, onClose, weaponStage }: {
   content: StoryEventContent
   initialChoice: string | null
   onChoose: (choiceKey: string) => Promise<string>
   onClose: () => void
+  weaponStage: number
 }) {
   const { play } = useGameAudio()
   const [sceneIndex, setSceneIndex] = useState(0)
@@ -32,6 +34,8 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
   const backgroundUrl = currentPrivateArtwork?.background ?? publicBackgroundUrl
   const characterUrls = [...publicCharacterUrls, ...(currentPrivateArtwork?.characters ?? [])]
   const battleEffectPaths = scene?.type === 'battle' ? getBattleEffectPaths(content.eventKey, sceneIndex) : []
+  const showsGreenHero = artwork.characters.some((item) => item.publicPath?.endsWith('protagonist-green.png'))
+  const showsBlueHero = artwork.characters.some((item) => item.publicPath?.endsWith('protagonist-blue.png'))
 
   useEffect(() => {
     let active = true
@@ -124,6 +128,14 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose }: {
                 />
               ))}
             </div>
+          ) : null}
+          {scene.type === 'battle' || showsGreenHero || showsBlueHero ? (
+            <WeaponLoadout
+              className="story-weapon-loadout"
+              showStaff={scene.type === 'battle' || showsBlueHero}
+              showSword={scene.type === 'battle' || showsGreenHero}
+              stage={weaponStage}
+            />
           ) : null}
           {scene.type === 'battle' && !characterUrls.some((item) => item.role === 'encounter') ? <div className="story-scene__battle" aria-hidden="true"><i /><b>⚔</b><i /></div> : !backgroundUrl ? <span aria-hidden="true">✦</span> : null}
         </div>

@@ -8,8 +8,8 @@ describe('getWeaponArtwork', () => {
   })
 
   it('maps evolved weapons to protected artwork paths', () => {
-    expect(getWeaponArtwork('sword', 2)).toEqual({ privatePath: 'weapons/weapon-sword-stage-02.png' })
-    expect(getWeaponArtwork('staff', 7)).toEqual({ privatePath: 'weapons/weapon-staff-stage-07.png' })
+    expect(getWeaponArtwork('sword', 2)).toEqual({ privatePath: 'weapons-v3/weapon-sword-stage-02.png' })
+    expect(getWeaponArtwork('staff', 7)).toEqual({ privatePath: 'weapons-v3/weapon-staff-stage-07.png' })
   })
 
   it('rejects stages outside the seven-stage progression', () => {
