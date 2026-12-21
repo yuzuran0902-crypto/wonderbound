@@ -9,6 +9,7 @@ describe('StoryScreen world map', () => {
       <AudioProvider>
         <StoryScreen
           level={1}
+          playerNames={{ blue: '青担当', green: '緑担当' }}
           weaponStage={1}
           story={{
             catalog: [],

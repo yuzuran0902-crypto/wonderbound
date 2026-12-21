@@ -11,7 +11,7 @@ export const QUEST_TYPE_CONFIG: Record<QuestType, { label: string; note: string;
   urgent: { label: '緊急', note: 'すぐに片づけたい一度きりの用事', xp: 10 },
 }
 
-export const QUEST_TYPES = Object.keys(QUEST_TYPE_CONFIG) as QuestType[]
+export const QUEST_TYPES: QuestType[] = ['daily', 'urgent', 'weekly', 'monthly', 'free']
 
 export function getLevelProgress(totalXp: number) {
   const cappedXp = Math.max(0, totalXp)

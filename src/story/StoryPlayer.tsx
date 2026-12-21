@@ -5,12 +5,14 @@ import { getPrivateArtworkUrl } from '../data/artworkService'
 import type { StoryEventContent, StoryOption } from '../types/story'
 import { getBattleEffectPaths } from './battleEffects'
 import { getStoryArtwork } from './storyArtwork'
+import { personalizeStoryText, type StoryPlayerNames } from './personalizeStoryText'
 
-export function StoryPlayer({ content, initialChoice, onChoose, onClose, weaponStage }: {
+export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerNames, weaponStage }: {
   content: StoryEventContent
   initialChoice: string | null
   onChoose: (choiceKey: string) => Promise<string>
   onClose: () => void
+  playerNames: StoryPlayerNames
   weaponStage: number
 }) {
   const { play } = useGameAudio()
@@ -141,15 +143,15 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, weaponS
         </div>
 
         <div className="story-script" key={`script-${scene.id}`}>
-          {scene.speaker ? <p className="story-script__speaker">{scene.speaker}</p> : null}
-          <p className="story-script__text">{scene.text}</p>
+          {scene.speaker ? <p className="story-script__speaker">{personalizeStoryText(scene.speaker, playerNames)}</p> : null}
+          <p className="story-script__text">{personalizeStoryText(scene.text, playerNames)}</p>
 
           {scene.type === 'choice' && !selectedOption ? (
             <div className="story-options" aria-label="遊びの提案">
               <p>ふたりで相談し、どちらかひとりが確定してください。先に確定した内容が共有されます。</p>
               {scene.options?.map((option) => (
                 <button disabled={isChoosing} key={option.id} onClick={() => void choose(option)} type="button">
-                  {option.label}
+                  {personalizeStoryText(option.label, playerNames)}
                 </button>
               ))}
             </div>
@@ -158,8 +160,8 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, weaponS
           {scene.type === 'choice' && selectedOption ? (
             <div className="story-choice-result">
               <small>ふたりが選んだ提案</small>
-              <strong>{selectedOption.label}</strong>
-              <p>{selectedOption.response}</p>
+              <strong>{personalizeStoryText(selectedOption.label, playerNames)}</strong>
+              <p>{personalizeStoryText(selectedOption.response, playerNames)}</p>
             </div>
           ) : null}
         </div>
