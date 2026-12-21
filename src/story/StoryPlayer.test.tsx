@@ -27,4 +27,30 @@ describe('StoryPlayer return controls', () => {
     expect(html.match(/ストーリーに戻る/g)).toHaveLength(3)
     expect(html).toContain('class="story-player__return"')
   })
+
+  it('requires the timing battle before a battle scene can continue', () => {
+    const html = renderToStaticMarkup(
+      <AudioProvider>
+        <StoryPlayer
+          content={{
+            eventKey: 'region-event',
+            kind: 'region',
+            regionLabel: '地域',
+            title: '挑戦',
+            scenes: [{ id: 'battle-1', type: 'battle', text: '戦闘', backdrop: 'battle' }],
+          }}
+          initialChoice={null}
+          onChoose={async () => ''}
+          onClose={vi.fn()}
+          playerNames={{ blue: '青担当', green: '緑担当' }}
+          weaponStage={1}
+        />
+      </AudioProvider>,
+    )
+
+    expect(html).toContain('タイミングバトル')
+    expect(html).toContain('今だ！ 攻撃')
+    expect(html).toContain('disabled=""')
+    expect(html).toContain('戦闘中')
+  })
 })

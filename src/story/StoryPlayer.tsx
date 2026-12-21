@@ -6,6 +6,7 @@ import type { StoryEventContent, StoryOption } from '../types/story'
 import { getBattleEffectPaths } from './battleEffects'
 import { getStoryArtwork } from './storyArtwork'
 import { personalizeStoryText, type StoryPlayerNames } from './personalizeStoryText'
+import { TimingBattle } from './TimingBattle'
 
 export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerNames, weaponStage }: {
   content: StoryEventContent
@@ -19,9 +20,11 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
   const [sceneIndex, setSceneIndex] = useState(0)
   const [choiceKey, setChoiceKey] = useState(initialChoice)
   const [isChoosing, setIsChoosing] = useState(false)
+  const [completedBattleSceneId, setCompletedBattleSceneId] = useState<string | null>(null)
   const scene = content.scenes[sceneIndex]
   const isLastScene = sceneIndex === content.scenes.length - 1
   const selectedOption = scene?.options?.find((option) => option.id === choiceKey) ?? null
+  const isBattleComplete = scene?.type !== 'battle' || completedBattleSceneId === scene.id
   const artwork = useMemo(() => getStoryArtwork(content, sceneIndex), [content, sceneIndex])
   const artworkKey = `${content.eventKey}:${sceneIndex}`
   const publicUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`
@@ -151,6 +154,10 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
           {scene.speaker ? <p className="story-script__speaker">{personalizeStoryText(scene.speaker, playerNames)}</p> : null}
           <p className="story-script__text">{personalizeStoryText(scene.text, playerNames)}</p>
 
+          {scene.type === 'battle' ? (
+            <TimingBattle onComplete={() => setCompletedBattleSceneId(scene.id)} />
+          ) : null}
+
           {scene.type === 'choice' && !selectedOption ? (
             <div className="story-options" aria-label="遊びの提案">
               <p>ふたりで相談し、どちらかひとりが確定してください。先に確定した内容が共有されます。</p>
@@ -175,11 +182,11 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
           <span>{sceneIndex + 1} / {content.scenes.length}</span>
           <button
             className="primary-button"
-            disabled={scene.type === 'choice' && !selectedOption}
+            disabled={(scene.type === 'choice' && !selectedOption) || !isBattleComplete}
             onClick={continueStory}
             type="button"
           >
-            {isLastScene ? 'ストーリーに戻る' : 'つづける'}
+            {!isBattleComplete ? '戦闘中' : isLastScene ? 'ストーリーに戻る' : 'つづける'}
           </button>
         </footer>
       </article>

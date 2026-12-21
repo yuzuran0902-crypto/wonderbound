@@ -11,6 +11,7 @@ import type { StoryEventConfig } from '../config/story'
 import type { StoryPlayerNames } from '../story/personalizeStoryText'
 
 type StoryController = ReturnType<typeof useStoryProgress>
+const EVENT_ROLE_LABELS = ['冒険のはじまり', '出会いと発見', '挑戦と戦闘', '選択と決着'] as const
 
 export function StoryScreen({ level, playerNames, story, weaponStage }: {
   level: number
@@ -121,7 +122,7 @@ export function StoryScreen({ level, playerNames, story, weaponStage }: {
           </div>
         ) : (
           <div className="story-event-list">
-            {selectedRegion.events.map((event) => {
+            {selectedRegion.events.map((event, eventIndex) => {
               const levelUnlocked = level >= event.requiredLevel
               const viewed = viewedEventKeys.has(event.id)
               return (
@@ -129,7 +130,7 @@ export function StoryScreen({ level, playerNames, story, weaponStage }: {
                   <span className="story-event-list__number">{event.id.slice(-2)}</span>
                   <span className="story-event-list__body">
                     <strong>{eventTitle(event)}</strong>
-                    <small>{viewed ? '閲覧済み' : levelUnlocked ? '再生できます' : `Lv.${event.requiredLevel}で解放`}</small>
+                    <small>{EVENT_ROLE_LABELS[eventIndex]}・{viewed ? '閲覧済み' : levelUnlocked ? '再生できます' : `Lv.${event.requiredLevel}で解放`}</small>
                   </span>
                   <span className="story-event-list__status">{viewed ? '✓' : levelUnlocked ? '▶' : '錠'}</span>
                 </button>

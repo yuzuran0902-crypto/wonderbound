@@ -933,6 +933,24 @@ button:focus-visible {
 .story-choice-result small { color: #9daf9f; font-size: 0.62rem; }
 .story-choice-result strong { margin-top: 0.2rem; color: #ead994; font-size: 0.85rem; }
 .story-choice-result p { margin: 0.55rem 0 0; color: #dbe2da; font-size: 0.82rem; line-height: 1.8; white-space: pre-wrap; }
+.timing-battle { display: grid; margin-top: 1rem; padding: 0.9rem; gap: 0.8rem; border: 1px solid rgb(218 191 103 / 42%); border-radius: 4px; background: linear-gradient(145deg, rgb(6 23 18 / 86%), rgb(24 51 42 / 90%)); }
+.timing-battle__heading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.timing-battle__heading small { color: #c6ad60; font-size: 0.58rem; letter-spacing: 0.12em; }
+.timing-battle__heading h3 { margin: 0.15rem 0 0; color: #f0e5c4; font-size: 0.9rem; }
+.timing-battle__heading > span { flex: 0 0 auto; color: #d8ca9b; font-size: 0.68rem; }
+.timing-battle > p { margin: 0; color: #c9d5cc; font-size: 0.74rem; line-height: 1.65; }
+.timing-battle__bar { position: relative; height: 1.4rem; margin: 0.2rem 0; border: 1px solid rgb(213 200 151 / 32%); border-radius: 999px; background: linear-gradient(180deg, #091b16, #102a22); box-shadow: inset 0 0.2rem 0.5rem rgb(0 0 0 / 35%); }
+.timing-battle__target { position: absolute; top: 0.14rem; bottom: 0.14rem; border-radius: 999px; background: linear-gradient(90deg, #9c8436, #f2dc75, #9c8436); box-shadow: 0 0 0.75rem rgb(238 211 112 / 48%); }
+.timing-battle__cursor { position: absolute; z-index: 1; top: -0.3rem; left: 0; width: 0.28rem; height: 1.9rem; border-radius: 999px; background: #f6fbef; box-shadow: 0 0 0.45rem #dff5d8; transform: translateX(-50%); animation-name: timing-battle-sweep; animation-timing-function: linear; animation-iteration-count: infinite; animation-direction: alternate; }
+.timing-battle__cursor[data-static='true'] { animation: none; }
+.timing-battle .primary-button { min-height: 3.15rem; }
+.timing-battle__result { display: grid; justify-items: center; padding: 0.75rem; gap: 0.55rem; border-radius: 3px; background: rgb(8 26 20 / 58%); text-align: center; }
+.timing-battle__result strong { color: #edda8e; font-size: 1rem; }
+.timing-battle__result p,
+.timing-battle__victory { margin: 0; color: #c9d5cc; font-size: 0.74rem; line-height: 1.65; }
+.timing-battle__result[data-result='miss'] strong { color: #d7c1a5; }
+.timing-battle__victory { padding: 0.8rem; border: 1px solid rgb(231 210 125 / 38%); background: rgb(135 112 41 / 12%); text-align: center; }
+@keyframes timing-battle-sweep { from { left: 0%; } to { left: 100%; } }
 .story-player__footer { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); gap: 1rem; border-top: 1px solid rgb(210 195 151 / 18%); background: #172f27; }
 .story-player__footer span { color: #8da096; font-size: 0.68rem; }
 .story-player__footer .primary-button { min-width: 8.5rem; min-height: 2.8rem; padding: 0.55rem 1rem; }
