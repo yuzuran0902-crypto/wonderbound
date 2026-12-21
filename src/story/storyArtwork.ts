@@ -486,23 +486,23 @@ export function getStoryArtwork(content: StoryEventContent, sceneIndex: number):
       'region_09_event_04_scene_04',
     ])
     const characters = npcOneSceneIds.has(sceneId)
-      ? [regionAsset('region-09', 'region-09-npc-01.png', 'character')]
+      ? [regionAsset('region-09-v2', 'region-09-npc-01.png', 'character')]
       : npcTwoSceneIds.has(sceneId)
-        ? [regionAsset('region-09', 'region-09-npc-02.png', 'character')]
+        ? [regionAsset('region-09-v2', 'region-09-npc-02.png', 'character')]
         : encounterSceneIds.has(sceneId)
-          ? [regionAsset('region-09', 'region-09-encounter-01.png', 'encounter')]
+          ? [regionAsset('region-09-v2', 'region-09-encounter-01.png', 'encounter')]
           : propOneSceneIds.has(sceneId)
-            ? [regionAsset('region-09', 'region-09-prop-01.png', 'prop')]
+            ? [regionAsset('region-09-v2', 'region-09-prop-01.png', 'prop')]
             : propTwoSceneIds.has(sceneId)
-              ? [regionAsset('region-09', 'region-09-prop-02.png', 'prop')]
+              ? [regionAsset('region-09-v2', 'region-09-prop-02.png', 'prop')]
               : propThreeSceneIds.has(sceneId)
-                ? [regionAsset('region-09', 'region-09-prop-03.png', 'prop')]
+                ? [regionAsset('region-09-v2', 'region-09-prop-03.png', 'prop')]
                 : []
     return {
       background: {
         privatePath: content.scenes[sceneIndex]?.backdrop === 'night'
-          ? 'region-09/region-09-background-02.png'
-          : 'region-09/region-09-background-01.png',
+          ? 'region-09-v2/region-09-background-02.png'
+          : 'region-09-v2/region-09-background-01.png',
       },
       characters,
     }
