@@ -8,9 +8,9 @@ describe('story region schedule', () => {
     expect(REGIONS[11].unlockDate).toBe('2027-11-22')
   })
 
-  it('assigns four events every eight levels', () => {
-    expect(REGIONS[0].events.map((event) => event.requiredLevel)).toEqual([1, 3, 5, 7])
-    expect(REGIONS[11].events.map((event) => event.requiredLevel)).toEqual([89, 91, 93, 95])
+  it('assigns eight events at one-level intervals', () => {
+    expect(REGIONS[0].events.map((event) => event.requiredLevel)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(REGIONS[11].events.map((event) => event.requiredLevel)).toEqual([89, 90, 91, 92, 93, 94, 95, 96])
   })
 
   it('unlocks regions at midnight in Japan', () => {

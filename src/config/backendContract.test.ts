@@ -32,6 +32,12 @@ describe('frontend and database progression contract', () => {
     expect(storyLevelCalculations.length).toBeGreaterThanOrEqual(2)
   })
 
+  it('allows eight story events per region without weakening server-side unlock checks', () => {
+    expect(migrations).toMatch(/story_content_event_index_check[\s\S]*?event_index between 1 and 8/i)
+    expect(migrations).toMatch(/event_key ~ '\^region_\(0\[1-9\]\|1\[0-2\]\)_event_0\[1-8\]\$'/i)
+    expect(migrations).toMatch(/v_required_level := \(\(v_region - 1\) \* 8\) \+ v_event/i)
+  })
+
   it('enforces different character assignments inside one room', () => {
     expect(migrations).toMatch(/create unique index room_members_room_character_unique[\s\S]*?on public\.room_members\(room_id, character_key\)[\s\S]*?where character_key is not null/i)
     expect(migrations).toMatch(/character_key in \('green_swordsman', 'blue_mage'\)/i)

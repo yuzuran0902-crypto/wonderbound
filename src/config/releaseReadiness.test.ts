@@ -11,9 +11,9 @@ const CONSERVATIVE_MONTH = {
 }
 
 describe('release progression balance', () => {
-  it('keeps all 12 monthly regions and 48 events within the level cap', () => {
+  it('keeps all 12 monthly regions and 96 events within the level cap', () => {
     expect(REGIONS).toHaveLength(12)
-    expect(REGIONS.flatMap((region) => region.events)).toHaveLength(48)
+    expect(REGIONS.flatMap((region) => region.events)).toHaveLength(96)
     expect(Math.max(...REGIONS.flatMap((region) => region.events.map((event) => event.requiredLevel)))).toBeLessThanOrEqual(100)
   })
 
@@ -34,12 +34,12 @@ describe('release progression balance', () => {
     ])
   })
 
-  it('lets the opening month reach its last event with regular play and one free quest', () => {
+  it('lets the opening month reach its last event with regular play and four free quests', () => {
     const firstRegionTargetXp = (REGIONS[0].events.at(-1)!.requiredLevel - 1) * XP_PER_LEVEL
     const regularXp = conservativeRegularXp()
 
     expect(regularXp).toBe(280)
-    expect(regularXp + QUEST_TYPE_CONFIG.free.xp).toBeGreaterThanOrEqual(firstRegionTargetXp)
+    expect(regularXp + 4 * QUEST_TYPE_CONFIG.free.xp).toBeGreaterThanOrEqual(firstRegionTargetXp)
   })
 
   it('supports the eight-level monthly pace without changing the agreed rewards', () => {
@@ -49,7 +49,7 @@ describe('release progression balance', () => {
       + CONSERVATIVE_MONTH.urgentCompletions * QUEST_TYPE_CONFIG.urgent.xp
 
     expect(achievableXp).toBe(monthlyTargetXp)
-    expect(achievableXp * 12).toBeGreaterThanOrEqual((95 - 1) * XP_PER_LEVEL)
+    expect(achievableXp * 12).toBeGreaterThanOrEqual((96 - 1) * XP_PER_LEVEL)
   })
 })
 

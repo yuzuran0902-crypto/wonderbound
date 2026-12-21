@@ -89,10 +89,38 @@ export function getStoryArtwork(content: StoryEventContent, sceneIndex: number):
                 : sceneId === 'region_01_event_04_scene_04'
                   ? [regionAsset('region-01', 'region-01-prop-01.png', 'prop')]
                   : []
-            : []
+            : content.eventKey === 'region_01_event_05'
+              ? sceneId.endsWith('_scene_02') || sceneId.endsWith('_scene_07')
+                ? [regionAsset('region-01', 'region-01-npc-01.png', 'character')]
+                : sceneId.endsWith('_scene_04')
+                  ? [regionAsset('region-01', 'region-01-prop-02.png', 'prop')]
+                  : []
+              : content.eventKey === 'region_01_event_06'
+                ? sceneId.endsWith('_scene_02') || sceneId.endsWith('_scene_06')
+                  ? [regionAsset('region-01', 'region-01-encounter-02.png', 'encounter')]
+                  : sceneId.endsWith('_scene_04')
+                    ? [regionAsset('region-01', 'region-01-npc-02.png', 'character')]
+                    : []
+                : content.eventKey === 'region_01_event_07'
+                  ? sceneId.endsWith('_scene_02')
+                    ? [regionAsset('region-01', 'region-01-npc-01.png', 'character')]
+                    : sceneId.endsWith('_scene_05')
+                      ? [regionAsset('region-01', 'region-01-npc-02.png', 'character')]
+                      : sceneId.endsWith('_scene_07')
+                        ? [regionAsset('region-01', 'region-01-prop-01.png', 'prop')]
+                        : []
+                  : content.eventKey === 'region_01_event_08'
+                    ? sceneId.endsWith('_scene_02')
+                      ? [regionAsset('region-01', 'region-01-npc-01.png', 'character')]
+                      : sceneId.endsWith('_scene_04')
+                        ? [regionAsset('region-01', 'region-01-npc-02.png', 'character')]
+                        : sceneId.endsWith('_scene_07')
+                          ? [regionAsset('region-01', 'region-01-prop-02.png', 'prop')]
+                          : []
+                    : []
     return {
       background: {
-        privatePath: content.eventKey === 'region_01_event_03'
+        privatePath: content.eventKey === 'region_01_event_03' || content.eventKey === 'region_01_event_06'
           ? 'region-01/region-01-field-day.png'
           : 'region-01/region-01-hills-day.png',
       },

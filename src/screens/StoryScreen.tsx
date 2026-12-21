@@ -11,7 +11,16 @@ import type { StoryEventConfig } from '../config/story'
 import type { StoryPlayerNames } from '../story/personalizeStoryText'
 
 type StoryController = ReturnType<typeof useStoryProgress>
-const EVENT_ROLE_LABELS = ['冒険のはじまり', '出会いと発見', '挑戦と戦闘', '選択と決着'] as const
+const EVENT_ROLE_LABELS = [
+  '冒険のはじまり',
+  '出会いと発見',
+  '最初の挑戦',
+  '前半の選択',
+  '結果と新たな発見',
+  '本戦',
+  '登場人物の変化',
+  '共有選択と決着',
+] as const
 
 export function StoryScreen({ level, playerNames, story, weaponStage }: {
   level: number
@@ -100,7 +109,7 @@ export function StoryScreen({ level, playerNames, story, weaponStage }: {
                 type="button"
               >
                 <span>{region.index}</span>
-                <small>{dateUnlocked ? `${viewedCount}/4` : '錠'}</small>
+                <small>{dateUnlocked ? `${viewedCount}/${region.events.length}` : '錠'}</small>
               </button>
             )
           })}

@@ -53,6 +53,20 @@ describe('getStoryArtwork', () => {
     expect(later.background?.privatePath).toBe('region-02/region-02-background-01.png')
   })
 
+  it('reuses protected first-region artwork for the added second half', () => {
+    const expanded = content('region_01_event_06', 'region')
+    expanded.scenes = [
+      { id: 'region_01_event_06_scene_02', type: 'narration', text: 'test', backdrop: 'field' },
+    ]
+    const artwork = getStoryArtwork(expanded, 0)
+
+    expect(artwork.background?.privatePath).toBe('region-01/region-01-field-day.png')
+    expect(artwork.characters[0]).toEqual({
+      privatePath: 'region-01/region-01-encounter-02.png',
+      role: 'encounter',
+    })
+  })
+
   it('maps second-region assets without exposing story content', () => {
     expect(getStoryArtwork(content('region_02_event_02', 'region'), 2).characters[0]).toEqual({
       privatePath: 'region-02/region-02-prop-01.png',

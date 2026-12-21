@@ -28,10 +28,10 @@ export const REGIONS: RegionConfig[] = Array.from({ length: 12 }, (_, regionOffs
     index: regionIndex,
     label: `第${regionIndex}地域`,
     unlockDate: `${dateParts.year}-${pad(dateParts.month)}-${pad(dateParts.day)}`,
-    events: Array.from({ length: 4 }, (_, eventOffset) => ({
+    events: Array.from({ length: 8 }, (_, eventOffset) => ({
       id: `region_${pad(regionIndex)}_event_${pad(eventOffset + 1)}`,
       title: `旅の記録 ${eventOffset + 1}`,
-      requiredLevel: regionOffset * 8 + eventOffset * 2 + 1,
+      requiredLevel: regionOffset * 8 + eventOffset + 1,
     })),
   }
 })
