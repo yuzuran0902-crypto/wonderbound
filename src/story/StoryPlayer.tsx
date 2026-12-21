@@ -91,18 +91,23 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
     setSceneIndex((index) => index + 1)
   }
 
+  function returnToStory() {
+    play('navigate')
+    onClose()
+  }
+
   if (!scene) return null
 
   return (
     <div aria-labelledby="story-player-title" aria-modal="true" className="story-player story-player--full" role="dialog">
-      <button aria-label="物語を閉じる" className="story-player__backdrop" onClick={onClose} type="button" />
+      <button aria-label="ストーリーに戻る" className="story-player__backdrop" onClick={returnToStory} type="button" />
       <article className="story-player__page story-player__page--scene">
         <header className="story-player__header">
           <div>
             <p>{content.kind === 'region' ? content.regionLabel : content.kind === 'opening' ? 'OPENING' : 'ENDING'}</p>
             <h2 id="story-player-title">{content.title}</h2>
           </div>
-          <button aria-label="物語を閉じる" onClick={onClose} type="button">×</button>
+          <button className="story-player__return" onClick={returnToStory} type="button">← ストーリーに戻る</button>
         </header>
 
         <div
@@ -174,7 +179,7 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
             onClick={continueStory}
             type="button"
           >
-            {isLastScene ? '物語を閉じる' : 'つづける'}
+            {isLastScene ? 'ストーリーに戻る' : 'つづける'}
           </button>
         </footer>
       </article>
