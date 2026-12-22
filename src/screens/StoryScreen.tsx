@@ -14,11 +14,11 @@ type StoryController = ReturnType<typeof useStoryProgress>
 const EVENT_ROLE_LABELS = [
   '冒険のはじまり',
   '出会いと発見',
-  '最初の挑戦',
-  '前半の選択',
-  '結果と新たな発見',
+  '最初の戦い',
+  '深まる出来事',
+  '新たな展開',
   '本戦',
-  '登場人物の変化',
+  '決着への道',
   '共有選択と決着',
 ] as const
 
