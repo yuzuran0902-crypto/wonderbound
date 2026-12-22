@@ -79,6 +79,20 @@ describe('getStoryArtwork', () => {
     expect(getStoryArtwork(opening, 2).background?.privatePath).toBe('opening/opening-road-dawn.png')
   })
 
+  it('reuses approved regional artwork for third-revision bridge scenes', () => {
+    const revised = content('region_01_event_01', 'region')
+    revised.scenes = [
+      { id: 'region_01_event_01_rev3_bridge_01', type: 'narration', text: 'test', backdrop: 'village' },
+      { id: 'region_01_event_01_rev3_bridge_02', type: 'dialogue', speaker: 'test', text: 'test', backdrop: 'village' },
+    ]
+
+    expect(getStoryArtwork(revised, 0)).toEqual({
+      background: { privatePath: 'region-01/region-01-hills-day.png' },
+      characters: [],
+    })
+    expect(getStoryArtwork(revised, 1).characters[0]?.privatePath).toMatch(/^region-01\/region-01-npc-0[12]\.png$/)
+  })
+
   it('uses private region artwork for completed regions', () => {
     const first = getStoryArtwork(content('region_01_event_03', 'region'), 1)
     const later = getStoryArtwork(content('region_02_event_01', 'region'), 0)
