@@ -12,6 +12,20 @@ export const QUEST_TYPE_CONFIG: Record<QuestType, { label: string; note: string;
 }
 
 export const QUEST_TYPES: QuestType[] = ['daily', 'urgent', 'weekly', 'monthly', 'free']
+const QUEST_TYPE_RANK = Object.fromEntries(
+  QUEST_TYPES.map((questType, index) => [questType, index]),
+) as Record<QuestType, number>
+
+export function compareQuestTypes(first: QuestType, second: QuestType) {
+  return QUEST_TYPE_RANK[first] - QUEST_TYPE_RANK[second]
+}
+
+export function sortQuestsByType<T extends { createdAt: string; type: QuestType }>(quests: readonly T[]) {
+  return [...quests].sort((first, second) => (
+    compareQuestTypes(first.type, second.type)
+    || first.createdAt.localeCompare(second.createdAt)
+  ))
+}
 
 export function getLevelProgress(totalXp: number) {
   const cappedXp = Math.max(0, totalXp)

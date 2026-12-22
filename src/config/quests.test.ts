@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getLevelProgress, QUEST_TYPE_CONFIG, QUEST_TYPES } from './quests'
+import { getLevelProgress, QUEST_TYPE_CONFIG, QUEST_TYPES, sortQuestsByType } from './quests'
 
 describe('getLevelProgress', () => {
   it('levels up every 50 XP', () => {
@@ -21,5 +21,25 @@ describe('quest XP rewards', () => {
 
   it('shows quest types in the agreed journal order', () => {
     expect(QUEST_TYPES).toEqual(['daily', 'urgent', 'weekly', 'monthly', 'free'])
+  })
+
+  it('sorts the displayed quest list by type and then creation time', () => {
+    const quests = [
+      { createdAt: '2026-12-22T03:00:00Z', id: 'free', type: 'free' as const },
+      { createdAt: '2026-12-22T04:00:00Z', id: 'daily-later', type: 'daily' as const },
+      { createdAt: '2026-12-22T02:00:00Z', id: 'monthly', type: 'monthly' as const },
+      { createdAt: '2026-12-22T01:00:00Z', id: 'urgent', type: 'urgent' as const },
+      { createdAt: '2026-12-22T00:00:00Z', id: 'weekly', type: 'weekly' as const },
+      { createdAt: '2026-12-21T23:00:00Z', id: 'daily-earlier', type: 'daily' as const },
+    ]
+
+    expect(sortQuestsByType(quests).map((quest) => quest.id)).toEqual([
+      'daily-earlier',
+      'daily-later',
+      'urgent',
+      'weekly',
+      'monthly',
+      'free',
+    ])
   })
 })

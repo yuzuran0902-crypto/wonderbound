@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Panel } from '../components/Panel'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { getQuestPeriodKey } from '../config/questPeriods'
-import { QUEST_TYPE_CONFIG, QUEST_TYPES, XP_PER_LEVEL } from '../config/quests'
+import { compareQuestTypes, QUEST_TYPE_CONFIG, QUEST_TYPES, sortQuestsByType, XP_PER_LEVEL } from '../config/quests'
 import { getPendingQuestRequests, getQuestRequestForPeriod, getRequestsForPartnerReview } from '../quests/questApproval'
 import type { useQuestState } from '../quests/useQuestState'
 import type { Quest, QuestType } from '../types/quest'
@@ -32,7 +32,21 @@ export function JournalScreen({ journal }: JournalScreenProps) {
     () => getRequestsForPartnerReview(journal.approvalRequests, journal.currentUserId),
     [journal.approvalRequests, journal.currentUserId],
   )
-  const visibleQuests = journal.quests.filter((quest) => filter === 'all' || quest.type === filter)
+  const orderedPendingRequests = useMemo(() => [...pendingRequests].sort((first, second) => {
+    const firstQuest = journal.quests.find((quest) => quest.id === first.questId)
+    const secondQuest = journal.quests.find((quest) => quest.id === second.questId)
+    if (firstQuest && secondQuest) {
+      return compareQuestTypes(firstQuest.type, secondQuest.type)
+        || first.requestedAt.localeCompare(second.requestedAt)
+    }
+    if (firstQuest) return -1
+    if (secondQuest) return 1
+    return first.requestedAt.localeCompare(second.requestedAt)
+  }), [journal.quests, pendingRequests])
+  const visibleQuests = useMemo(
+    () => sortQuestsByType(journal.quests.filter((quest) => filter === 'all' || quest.type === filter)),
+    [filter, journal.quests],
+  )
   const progressPercent = journal.isMaxLevel ? 100 : (journal.xpIntoLevel / XP_PER_LEVEL) * 100
 
   async function addQuest(event: React.FormEvent<HTMLFormElement>) {
@@ -100,7 +114,7 @@ export function JournalScreen({ journal }: JournalScreenProps) {
           <p className="quest-approval-empty">現在、確認待ちの申請はありません。</p>
         ) : (
           <div className="quest-approval-list">
-            {pendingRequests.map((request) => {
+            {orderedPendingRequests.map((request) => {
               const quest = journal.quests.find((item) => item.id === request.questId)
               const isMine = request.requestedBy === journal.currentUserId
               return (
