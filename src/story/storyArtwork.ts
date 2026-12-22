@@ -2,6 +2,7 @@ import type { StoryEventContent } from '../types/story'
 
 export type StoryArtwork = {
   background?: { publicPath?: string; privatePath?: string }
+  routeOverlay?: 'blocked' | 'gap'
   characters: Array<{
     publicPath?: string
     privatePath?: string
@@ -47,21 +48,23 @@ function stableArtworkVariant(value: string) {
 
 function getCurrentRevisionArtwork(content: StoryEventContent, sceneIndex: number): StoryArtwork | undefined {
   const scene = content.scenes[sceneIndex]
-  if (!scene || !/_rev[23]_/.test(scene.id)) return undefined
+  if (!scene || !/_rev[234]_/.test(scene.id)) return undefined
 
   if (content.eventKey === 'opening') {
+    const v4SceneNumber = Number(/^opening_rev4_scene_(\d+)$/.exec(scene.id)?.[1] ?? 0)
+    const routeOverlay = v4SceneNumber >= 21 ? (v4SceneNumber <= 28 ? 'blocked' : 'gap') : undefined
     if (sceneIndex === 0) {
-      return { background: { publicPath: 'assets/backgrounds/opening-village-night.png' }, characters: [] }
+      return { background: { publicPath: 'assets/backgrounds/opening-village-night.png' }, routeOverlay, characters: [] }
     }
 
     const background = scene.backdrop === 'night'
       ? { privatePath: 'opening/opening-hill-night.png' }
       : { privatePath: 'opening/opening-road-dawn.png' }
-    if (scene.type !== 'dialogue') return { background, characters: [] }
-    if (scene.speaker === '緑の子') return { background, characters: [publicCharacter('protagonist-green.png')] }
-    if (scene.speaker === '青の子') return { background, characters: [publicCharacter('protagonist-blue.png')] }
+    if (scene.type !== 'dialogue') return { background, routeOverlay, characters: [] }
+    if (scene.speaker === '緑の子') return { background, routeOverlay, characters: [publicCharacter('protagonist-green.png')] }
+    if (scene.speaker === '青の子') return { background, routeOverlay, characters: [publicCharacter('protagonist-blue.png')] }
     const supportIndex = (sceneIndex % 3) + 1
-    return { background, characters: [privateCharacter(`opening-support-0${supportIndex}.png`)] }
+    return { background, routeOverlay, characters: [privateCharacter(`opening-support-0${supportIndex}.png`)] }
   }
 
   const eventMatch = /^region_(\d{2})_event_(\d{2})$/.exec(content.eventKey)

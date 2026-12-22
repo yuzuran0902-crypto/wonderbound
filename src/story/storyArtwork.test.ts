@@ -93,6 +93,27 @@ describe('getStoryArtwork', () => {
     expect(getStoryArtwork(revised, 1).characters[0]?.privatePath).toMatch(/^region-01\/region-01-npc-0[12]\.png$/)
   })
 
+  it('keeps fourth-revision scenes on existing artwork and adds the shared route treatment', () => {
+    const opening = content('opening')
+    opening.scenes = [
+      { id: 'opening_rev4_scene_21', type: 'narration', text: 'test', backdrop: 'village' },
+      { id: 'opening_rev4_scene_29', type: 'narration', text: 'test', backdrop: 'village' },
+    ]
+
+    expect(getStoryArtwork(opening, 0)).toEqual({
+      background: { publicPath: 'assets/backgrounds/opening-village-night.png' },
+      routeOverlay: 'blocked',
+      characters: [],
+    })
+    expect(getStoryArtwork(opening, 1).background?.privatePath).toBe('opening/opening-road-dawn.png')
+    expect(getStoryArtwork(opening, 1).routeOverlay).toBe('gap')
+
+    const region = content('region_01_event_01', 'region')
+    region.scenes = [{ id: 'region_01_event_01_rev4_route_01', type: 'dialogue', speaker: 'test', text: 'test', backdrop: 'village' }]
+    expect(getStoryArtwork(region, 0).background?.privatePath).toBe('region-01/region-01-hills-day.png')
+    expect(getStoryArtwork(region, 0).characters[0]?.privatePath).toMatch(/^region-01\/region-01-npc-0[12]\.png$/)
+  })
+
   it('uses private region artwork for completed regions', () => {
     const first = getStoryArtwork(content('region_01_event_03', 'region'), 1)
     const later = getStoryArtwork(content('region_02_event_01', 'region'), 0)

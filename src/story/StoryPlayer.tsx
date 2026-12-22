@@ -136,6 +136,7 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
           key={`background-${backgroundUrl ?? scene.backdrop}`}
           style={backgroundUrl ? { backgroundImage: `url(${backgroundUrl})` } : undefined}
         >
+          {artwork.routeOverlay ? <div aria-hidden="true" className="story-scene__route-overlay" data-variant={artwork.routeOverlay} /> : null}
           {showsMapProp ? (
             <div aria-hidden="true" className="story-scene__map-prop" data-variant={scene.backdrop === 'night' ? 'familiar' : 'changed'}>
               <i />
