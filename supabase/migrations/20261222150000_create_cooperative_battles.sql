@@ -59,7 +59,7 @@ alter table private.battle_turn_actions enable row level security;
 
 create policy "battle_sessions_select_room_members"
 on public.battle_sessions for select to authenticated
-using (public.is_room_member(room_id));
+using (private.is_room_member(room_id));
 
 create policy "battle_participants_select_room_members"
 on public.battle_participants for select to authenticated
@@ -67,7 +67,7 @@ using (
   exists (
     select 1 from public.battle_sessions session
     where session.id = battle_participants.session_id
-      and public.is_room_member(session.room_id)
+      and private.is_room_member(session.room_id)
   )
 );
 
@@ -114,7 +114,7 @@ declare
   v_result jsonb;
 begin
   select * into v_session from public.battle_sessions where id = p_session_id;
-  if v_session.id is null or not public.is_room_member(v_session.room_id) then
+  if v_session.id is null or not private.is_room_member(v_session.room_id) then
     raise exception 'Battle is not available';
   end if;
 
@@ -271,7 +271,7 @@ begin
   if v_session.id is null then raise exception 'Battle is not available'; end if;
   select * into v_participant from public.battle_participants
   where session_id = p_session_id and user_id = auth.uid() for update;
-  if v_participant.user_id is null or not public.is_room_member(v_session.room_id) then
+  if v_participant.user_id is null or not private.is_room_member(v_session.room_id) then
     raise exception 'Battle is not available';
   end if;
 
