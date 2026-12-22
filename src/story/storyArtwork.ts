@@ -39,8 +39,71 @@ const OPENING_CHARACTERS: Record<string, StoryArtwork['characters']> = {
   opening_scene_09: [publicCharacter('protagonist-green.png'), publicCharacter('protagonist-blue.png')],
 }
 
+function stableArtworkVariant(value: string) {
+  let total = 0
+  for (const character of value) total = (Math.imul(total, 31) + character.charCodeAt(0)) >>> 0
+  return total % 2 === 0 ? 1 : 2
+}
+
+function getRevisionTwoArtwork(content: StoryEventContent, sceneIndex: number): StoryArtwork | undefined {
+  const scene = content.scenes[sceneIndex]
+  if (!scene?.id.includes('_rev2_')) return undefined
+
+  if (content.eventKey === 'opening') {
+    if (sceneIndex === 0) {
+      return { background: { publicPath: 'assets/backgrounds/opening-village-night.png' }, characters: [] }
+    }
+
+    const background = scene.backdrop === 'night'
+      ? { privatePath: 'opening/opening-hill-night.png' }
+      : { privatePath: 'opening/opening-road-dawn.png' }
+    if (scene.type !== 'dialogue') return { background, characters: [] }
+    if (scene.speaker === '緑の子') return { background, characters: [publicCharacter('protagonist-green.png')] }
+    if (scene.speaker === '青の子') return { background, characters: [publicCharacter('protagonist-blue.png')] }
+    const supportIndex = (sceneIndex % 3) + 1
+    return { background, characters: [privateCharacter(`opening-support-0${supportIndex}.png`)] }
+  }
+
+  const eventMatch = /^region_(\d{2})_event_(\d{2})$/.exec(content.eventKey)
+  if (!eventMatch) return { characters: [] }
+  const regionIndex = Number(eventMatch[1])
+  const eventIndex = Number(eventMatch[2])
+  if (regionIndex < 1 || regionIndex > 9) return { characters: [] }
+
+  const regionNumber = String(regionIndex).padStart(2, '0')
+  const regionFolder = regionIndex === 9 ? 'region-09-v2' : `region-${regionNumber}`
+  const background = regionIndex === 1
+    ? {
+        privatePath: [3, 6].includes(eventIndex)
+          ? 'region-01/region-01-field-day.png'
+          : 'region-01/region-01-hills-day.png',
+      }
+    : {
+        privatePath: `${regionFolder}/region-${regionNumber}-background-${scene.backdrop === 'night' || eventIndex === 6 ? '02' : '01'}.png`,
+      }
+
+  if (scene.type === 'battle') {
+    const encounterName = regionIndex === 1 && eventIndex === 6
+      ? 'region-01-encounter-02.png'
+      : `region-${regionNumber}-encounter-01.png`
+    return { background, characters: [regionAsset(regionFolder, encounterName, 'encounter')] }
+  }
+
+  if (scene.type === 'dialogue' && scene.speaker) {
+    const npcVariant = stableArtworkVariant(scene.speaker)
+    return {
+      background,
+      characters: [regionAsset(regionFolder, `region-${regionNumber}-npc-0${npcVariant}.png`, 'character')],
+    }
+  }
+
+  return { background, characters: [] }
+}
+
 export function getStoryArtwork(content: StoryEventContent, sceneIndex: number): StoryArtwork {
   const sceneId = content.scenes[sceneIndex]?.id ?? `${content.eventKey}_scene_${String(sceneIndex + 1).padStart(2, '0')}`
+  const revisionTwoArtwork = getRevisionTwoArtwork(content, sceneIndex)
+  if (revisionTwoArtwork) return revisionTwoArtwork
 
   if (content.kind === 'opening' && sceneIndex === 0) {
     return {

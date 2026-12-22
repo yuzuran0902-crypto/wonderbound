@@ -43,6 +43,29 @@ describe('getStoryArtwork', () => {
     })
   })
 
+  it('reuses protected artwork for the official second manuscript revision', () => {
+    const opening = content('opening')
+    opening.scenes = [
+      { id: 'opening_rev2_scene_01', type: 'narration', text: 'test', backdrop: 'night' },
+      { id: 'opening_rev2_scene_02', type: 'dialogue', speaker: '緑の子', text: 'test', backdrop: 'night' },
+    ]
+    expect(getStoryArtwork(opening, 0).background?.publicPath).toBe('assets/backgrounds/opening-village-night.png')
+    expect(getStoryArtwork(opening, 1).characters[0]?.publicPath).toBe('assets/characters/protagonist-green.png')
+
+    const battle = content('region_02_event_06', 'region')
+    battle.scenes = [{ id: 'region_02_event_06_rev2_scene_03', type: 'battle', text: 'test', backdrop: 'city' }]
+    expect(getStoryArtwork(battle, 0)).toEqual({
+      background: { privatePath: 'region-02/region-02-background-02.png' },
+      characters: [{ privatePath: 'region-02/region-02-encounter-01.png', role: 'encounter' }],
+    })
+
+    const laterDialogue = content('region_09_event_08', 'region')
+    laterDialogue.scenes = [{ id: 'region_09_event_08_rev2_scene_02', type: 'dialogue', speaker: 'test', text: 'test', backdrop: 'night' }]
+    const laterArtwork = getStoryArtwork(laterDialogue, 0)
+    expect(laterArtwork.background?.privatePath).toBe('region-09-v2/region-09-background-02.png')
+    expect(laterArtwork.characters[0]?.privatePath).toMatch(/^region-09-v2\/region-09-npc-0[12]\.png$/)
+  })
+
   it('uses private region artwork for completed regions', () => {
     const first = getStoryArtwork(content('region_01_event_03', 'region'), 1)
     const later = getStoryArtwork(content('region_02_event_01', 'region'), 0)

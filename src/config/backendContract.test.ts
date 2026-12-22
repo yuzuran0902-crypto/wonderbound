@@ -49,6 +49,13 @@ describe('frontend and database progression contract', () => {
     expect(migrations).toMatch(/on conflict \(room_id, event_key\) do nothing/i)
   })
 
+  it('pins started events to their original manuscript revision', () => {
+    expect(migrations).toMatch(/create table private\.story_content_revisions[\s\S]*?primary key \(revision, event_key\)/i)
+    expect(migrations).toMatch(/create table private\.room_story_event_revisions[\s\S]*?primary key \(room_id, event_key\)/i)
+    expect(migrations).toMatch(/from public\.story_event_progress progress[\s\S]*?'v1'/i)
+    expect(migrations).toMatch(/from private\.room_story_event_revisions assignment[\s\S]*?assignment\.room_id = p_room_id/i)
+  })
+
   it('requires a different room member to approve quest XP atomically', () => {
     expect(migrations).toMatch(/create table public\.quest_approval_requests[\s\S]*?unique \(quest_id, period_key\)/i)
     expect(migrations).toMatch(/if v_request\.requested_by = p_reviewer then[\s\S]*?cannot approve their own quest/i)
