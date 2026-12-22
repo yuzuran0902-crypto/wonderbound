@@ -66,6 +66,19 @@ describe('getStoryArtwork', () => {
     expect(laterArtwork.characters[0]?.privatePath).toMatch(/^region-09-v2\/region-09-npc-0[12]\.png$/)
   })
 
+  it('keeps the third-revision opening on the approved opening artwork', () => {
+    const opening = content('opening')
+    opening.scenes = [
+      { id: 'opening_rev3_scene_01', type: 'narration', text: 'test', backdrop: 'night' },
+      { id: 'opening_rev3_scene_02', type: 'dialogue', speaker: '青の子', text: 'test', backdrop: 'night' },
+      { id: 'opening_rev3_scene_03', type: 'narration', text: 'test', backdrop: 'village' },
+    ]
+
+    expect(getStoryArtwork(opening, 0).background?.publicPath).toBe('assets/backgrounds/opening-village-night.png')
+    expect(getStoryArtwork(opening, 1).characters[0]?.publicPath).toBe('assets/characters/protagonist-blue.png')
+    expect(getStoryArtwork(opening, 2).background?.privatePath).toBe('opening/opening-road-dawn.png')
+  })
+
   it('uses private region artwork for completed regions', () => {
     const first = getStoryArtwork(content('region_01_event_03', 'region'), 1)
     const later = getStoryArtwork(content('region_02_event_01', 'region'), 0)

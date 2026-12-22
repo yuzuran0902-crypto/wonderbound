@@ -54,6 +54,7 @@ describe('frontend and database progression contract', () => {
     expect(migrations).toMatch(/create table private\.room_story_event_revisions[\s\S]*?primary key \(room_id, event_key\)/i)
     expect(migrations).toMatch(/from public\.story_event_progress progress[\s\S]*?'v1'/i)
     expect(migrations).toMatch(/from private\.room_story_event_revisions assignment[\s\S]*?assignment\.room_id = p_room_id/i)
+    expect(migrations).toMatch(/create table private\.room_story_event_revision_history[\s\S]*?from_revision[\s\S]*?to_revision/i)
   })
 
   it('requires a different room member to approve quest XP atomically', () => {

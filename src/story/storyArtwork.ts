@@ -45,9 +45,9 @@ function stableArtworkVariant(value: string) {
   return total % 2 === 0 ? 1 : 2
 }
 
-function getRevisionTwoArtwork(content: StoryEventContent, sceneIndex: number): StoryArtwork | undefined {
+function getCurrentRevisionArtwork(content: StoryEventContent, sceneIndex: number): StoryArtwork | undefined {
   const scene = content.scenes[sceneIndex]
-  if (!scene?.id.includes('_rev2_')) return undefined
+  if (!scene || !/_rev[23]_/.test(scene.id)) return undefined
 
   if (content.eventKey === 'opening') {
     if (sceneIndex === 0) {
@@ -102,8 +102,8 @@ function getRevisionTwoArtwork(content: StoryEventContent, sceneIndex: number): 
 
 export function getStoryArtwork(content: StoryEventContent, sceneIndex: number): StoryArtwork {
   const sceneId = content.scenes[sceneIndex]?.id ?? `${content.eventKey}_scene_${String(sceneIndex + 1).padStart(2, '0')}`
-  const revisionTwoArtwork = getRevisionTwoArtwork(content, sceneIndex)
-  if (revisionTwoArtwork) return revisionTwoArtwork
+  const currentRevisionArtwork = getCurrentRevisionArtwork(content, sceneIndex)
+  if (currentRevisionArtwork) return currentRevisionArtwork
 
   if (content.kind === 'opening' && sceneIndex === 0) {
     return {

@@ -53,4 +53,29 @@ describe('StoryPlayer return controls', () => {
     expect(html).toContain('disabled=""')
     expect(html).toContain('戦闘中')
   })
+
+  it('offers a disabled previous-scene control on the first scene and a lightweight map prop', () => {
+    const html = renderToStaticMarkup(
+      <AudioProvider>
+        <StoryPlayer
+          content={{
+            eventKey: 'opening',
+            kind: 'opening',
+            regionLabel: null,
+            title: '物語',
+            scenes: [{ id: 'opening_rev3_scene_01', type: 'narration', text: '地図', backdrop: 'night' }],
+          }}
+          initialChoice={null}
+          onChoose={async () => ''}
+          onClose={vi.fn()}
+          playerNames={{ blue: '青担当', green: '緑担当' }}
+          weaponStage={1}
+        />
+      </AudioProvider>,
+    )
+
+    expect(html).toContain('class="story-scene__map-prop"')
+    expect(html).toContain('data-variant="familiar"')
+    expect(html).toMatch(/<button class="story-player__previous" disabled=""[^>]*>← ひとつ戻る<\/button>/)
+  })
 })

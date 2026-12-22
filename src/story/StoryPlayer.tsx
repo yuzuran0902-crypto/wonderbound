@@ -42,6 +42,7 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
   const battleEffectPaths = scene?.type === 'battle' ? getBattleEffectPaths(content.eventKey, sceneIndex) : []
   const showsGreenHero = artwork.characters.some((item) => item.publicPath?.endsWith('protagonist-green.png'))
   const showsBlueHero = artwork.characters.some((item) => item.publicPath?.endsWith('protagonist-blue.png'))
+  const showsMapProp = content.eventKey === 'opening' && scene?.text.includes('地図')
 
   useEffect(() => {
     let active = true
@@ -102,6 +103,12 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
     setSceneIndex((index) => index + 1)
   }
 
+  function previousScene() {
+    if (sceneIndex === 0) return
+    play('navigate')
+    setSceneIndex((index) => Math.max(0, index - 1))
+  }
+
   function returnToStory() {
     play('navigate')
     onClose()
@@ -129,6 +136,13 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
           key={`background-${backgroundUrl ?? scene.backdrop}`}
           style={backgroundUrl ? { backgroundImage: `url(${backgroundUrl})` } : undefined}
         >
+          {showsMapProp ? (
+            <div aria-hidden="true" className="story-scene__map-prop" data-variant={scene.backdrop === 'night' ? 'familiar' : 'changed'}>
+              <i />
+              <i />
+              <i />
+            </div>
+          ) : null}
           {characterUrls.length > 0 ? (
             <div className="story-scene__characters" aria-hidden="true" data-count={characterUrls.length}>
               {characterUrls.map(({ url, role }) => <img alt="" data-role={role} key={url} src={url} />)}
@@ -188,14 +202,17 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
 
         <footer className="story-player__footer">
           <span>{sceneIndex + 1} / {content.scenes.length}</span>
-          <button
-            className="primary-button"
-            disabled={(scene.type === 'choice' && !selectedOption) || !isBattleComplete}
-            onClick={continueStory}
-            type="button"
-          >
-            {!isBattleComplete ? '戦闘中' : isLastScene ? 'ストーリーに戻る' : 'つづける'}
-          </button>
+          <div className="story-player__actions">
+            <button className="story-player__previous" disabled={sceneIndex === 0} onClick={previousScene} type="button">← ひとつ戻る</button>
+            <button
+              className="primary-button"
+              disabled={(scene.type === 'choice' && !selectedOption) || !isBattleComplete}
+              onClick={continueStory}
+              type="button"
+            >
+              {!isBattleComplete ? '戦闘中' : isLastScene ? 'ストーリーに戻る' : 'つづける'}
+            </button>
+          </div>
         </footer>
       </article>
     </div>
