@@ -27,4 +27,16 @@ describe('battle timing', () => {
     expect(getBattleRoundConfig(2).width).toBeLessThan(getBattleRoundConfig(0).width)
     expect(getBattleRoundConfig(99)).toEqual(getBattleRoundConfig(2))
   })
+
+  it('adjusts target width and speed without changing the normal setting', () => {
+    const easy = getBattleRoundConfig(0, 'easy')
+    const normal = getBattleRoundConfig(0, 'normal')
+    const hard = getBattleRoundConfig(0, 'hard')
+
+    expect(normal).toEqual({ center: 0.32, duration: 1_250, width: 0.24 })
+    expect(easy.width).toBeGreaterThan(normal.width)
+    expect(easy.duration).toBeGreaterThan(normal.duration)
+    expect(hard.width).toBeLessThan(normal.width)
+    expect(hard.duration).toBeLessThan(normal.duration)
+  })
 })

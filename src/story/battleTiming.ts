@@ -1,3 +1,5 @@
+import type { BattleDifficulty } from './battlePreferences'
+
 export const BATTLE_ROUND_COUNT = 3
 export const BATTLE_REQUIRED_HITS = 2
 
@@ -9,8 +11,20 @@ const ROUND_CONFIG = [
 
 export type TimingJudgement = 'perfect' | 'hit' | 'miss'
 
-export function getBattleRoundConfig(roundIndex: number) {
-  return ROUND_CONFIG[Math.max(0, Math.min(ROUND_CONFIG.length - 1, roundIndex))]
+const DIFFICULTY_MULTIPLIERS: Record<BattleDifficulty, { duration: number; width: number }> = {
+  easy: { duration: 1.22, width: 1.3 },
+  normal: { duration: 1, width: 1 },
+  hard: { duration: 0.82, width: 0.78 },
+}
+
+export function getBattleRoundConfig(roundIndex: number, difficulty: BattleDifficulty = 'normal') {
+  const base = ROUND_CONFIG[Math.max(0, Math.min(ROUND_CONFIG.length - 1, roundIndex))]
+  const multiplier = DIFFICULTY_MULTIPLIERS[difficulty]
+  return {
+    center: base.center,
+    duration: Math.round(base.duration * multiplier.duration),
+    width: Math.min(0.4, base.width * multiplier.width),
+  }
 }
 
 export function getTimingCursorPosition(elapsedMs: number, durationMs: number) {

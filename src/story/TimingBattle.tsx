@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGameAudio } from '../audio/audioStore'
 import { useDisplayPreferences } from '../config/displayPreferences'
+import { BATTLE_DIFFICULTY_LABELS, useBattleDifficulty } from './battlePreferences'
 import {
   BATTLE_REQUIRED_HITS,
   BATTLE_ROUND_COUNT,
@@ -18,8 +19,9 @@ const RESULT_LABELS: Record<TimingJudgement, string> = {
   miss: 'おしい！',
 }
 
-export function TimingBattle({ onComplete }: { onComplete: () => void }) {
+export function TimingBattle({ onComplete, practice = false }: { onComplete: () => void; practice?: boolean }) {
   const { play } = useGameAudio()
+  const { difficulty } = useBattleDifficulty()
   const { powerSaving, reducedMotion } = useDisplayPreferences()
   const simplified = powerSaving || reducedMotion
   const [attempts, setAttempts] = useState(0)
@@ -29,7 +31,7 @@ export function TimingBattle({ onComplete }: { onComplete: () => void }) {
   const [runKey, setRunKey] = useState(0)
   const startedAt = useRef(0)
   const roundIndex = Math.min(attempts, BATTLE_ROUND_COUNT - 1)
-  const config = getBattleRoundConfig(roundIndex)
+  const config = getBattleRoundConfig(roundIndex, difficulty)
 
   useEffect(() => {
     if (phase === 'active') startedAt.current = performance.now()
@@ -79,7 +81,7 @@ export function TimingBattle({ onComplete }: { onComplete: () => void }) {
     <section aria-label="タイミングバトル" className="timing-battle" data-phase={phase}>
       <div className="timing-battle__heading">
         <div>
-          <small>TIMING BATTLE</small>
+          <small>{practice ? 'BATTLE PRACTICE' : 'TIMING BATTLE'} · {BATTLE_DIFFICULTY_LABELS[difficulty]}</small>
           <h3>{phase === 'won' ? '戦闘勝利！' : '光る範囲をねらおう'}</h3>
         </div>
         <span>成功 {hits} / {BATTLE_REQUIRED_HITS}</span>
@@ -127,7 +129,12 @@ export function TimingBattle({ onComplete }: { onComplete: () => void }) {
         </div>
       ) : null}
 
-      {phase === 'won' ? <p aria-live="polite" className="timing-battle__victory">勝利しました。「つづける」で物語へ戻れます。</p> : null}
+      {phase === 'won' ? practice ? (
+        <div aria-live="polite" className="timing-battle__result" data-result="perfect">
+          <strong>練習成功！</strong>
+          <button className="secondary-button" onClick={retry} type="button">もう一度試す</button>
+        </div>
+      ) : <p aria-live="polite" className="timing-battle__victory">勝利しました。「つづける」で物語へ戻れます。</p> : null}
     </section>
   )
 }

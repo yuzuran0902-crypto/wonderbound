@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { SoundToggle } from '../components/SoundToggle'
 import { useGameAudio } from '../audio/audioStore'
 import { useDisplayPreferences } from '../config/displayPreferences'
 import type { CharacterKey } from '../types/room'
+import { BATTLE_DIFFICULTY_LABELS, useBattleDifficulty } from '../story/battlePreferences'
+import { TimingBattle } from '../story/TimingBattle'
 
 const CHARACTER_LABELS: Record<CharacterKey, string> = {
   green_swordsman: '緑の剣士',
@@ -15,6 +18,8 @@ export function SettingsScreen({ characterKey, onClose, onSignOut }: {
 }) {
   const { effectsVolume, musicVolume, setEffectsVolume, setMusicVolume } = useGameAudio()
   const { powerSaving, reducedMotionSetting, setPowerSaving, setReducedMotion } = useDisplayPreferences()
+  const { difficulty, setDifficulty } = useBattleDifficulty()
+  const [showBattlePractice, setShowBattlePractice] = useState(false)
 
   return (
     <div aria-labelledby="settings-title" aria-modal="true" className="settings-screen" role="dialog">
@@ -37,6 +42,30 @@ export function SettingsScreen({ characterKey, onClose, onSignOut }: {
             <label><span>動きを減らす</span><input checked={reducedMotionSetting} onChange={(event) => setReducedMotion(event.target.checked)} type="checkbox" /></label>
             <label><span>省電力モード</span><input checked={powerSaving} onChange={(event) => setPowerSaving(event.target.checked)} type="checkbox" /></label>
           </div>
+          <section className="battle-practice-panel">
+            <div>
+              <small>BATTLE PRACTICE</small>
+              <h3>戦闘練習</h3>
+              <p>ここでの結果は物語・経験値・進行状況に影響しません。</p>
+            </div>
+            <div aria-label="戦闘難易度" className="battle-difficulty" role="group">
+              {(['easy', 'normal', 'hard'] as const).map((option) => (
+                <button
+                  aria-pressed={difficulty === option}
+                  key={option}
+                  onClick={() => setDifficulty(option)}
+                  type="button"
+                >
+                  {BATTLE_DIFFICULTY_LABELS[option]}
+                </button>
+              ))}
+            </div>
+            <p className="battle-practice-panel__hint">選んだ難易度は本編の戦闘にも反映され、この端末に保存されます。</p>
+            <button className="secondary-button" onClick={() => setShowBattlePractice((current) => !current)} type="button">
+              {showBattlePractice ? '練習を閉じる' : '戦闘を試す'}
+            </button>
+            {showBattlePractice ? <TimingBattle key={difficulty} onComplete={() => undefined} practice /> : null}
+          </section>
           <p className="panel__note">音量、ミュート、表示設定は、この端末に保存されます。</p>
           <button className="secondary-button" onClick={() => void onSignOut()} type="button">ログアウト</button>
         </div>
