@@ -35,6 +35,8 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
   const [privateArtwork, setPrivateArtwork] = useState<{
     key: string
     characters: Array<{ url: string; role: 'character' | 'encounter' | 'prop' }>
+    mapPropUrl?: string
+    routeOverlayUrl?: string
   }>()
   const currentPrivateArtwork = privateArtwork?.key === artworkKey ? privateArtwork : undefined
   const backgroundUrl = (privateBackgroundPath ? privateBackgroundUrls[privateBackgroundPath] : undefined) ?? publicBackgroundUrl
@@ -59,7 +61,9 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
   useEffect(() => {
     let active = true
     const privateCharacterPaths = artwork.characters.flatMap((item) => item.privatePath ? [item.privatePath] : [])
-    if (privateCharacterPaths.length === 0) return () => { active = false }
+    const mapPropPath = artwork.mapProp?.privatePath
+    const routeOverlayPath = artwork.routeOverlay?.privatePath
+    if (privateCharacterPaths.length === 0 && !mapPropPath && !routeOverlayPath) return () => { active = false }
 
     async function loadPrivateArtwork() {
       try {
@@ -68,10 +72,16 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
               .then((url) => ({ url, role: item.role ?? 'character' as const }))
               .catch(() => null),
           ] : []))
+        const [mapPropUrl, routeOverlayUrl] = await Promise.all([
+          mapPropPath ? getPrivateArtworkUrl(mapPropPath).catch(() => undefined) : undefined,
+          routeOverlayPath ? getPrivateArtworkUrl(routeOverlayPath).catch(() => undefined) : undefined,
+        ])
         if (!active) return
         setPrivateArtwork({
           key: artworkKey,
           characters: privateCharacters.filter((item): item is NonNullable<typeof item> => item !== null),
+          mapPropUrl,
+          routeOverlayUrl,
         })
       } catch {
         // Keep the public image or CSS fallback when a private asset is unavailable.
@@ -136,8 +146,12 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
           key={`background-${backgroundUrl ?? scene.backdrop}`}
           style={backgroundUrl ? { backgroundImage: `url(${backgroundUrl})` } : undefined}
         >
-          {artwork.routeOverlay ? <div aria-hidden="true" className="story-scene__route-overlay" data-variant={artwork.routeOverlay} /> : null}
-          {showsMapProp ? (
+          {artwork.routeOverlay ? currentPrivateArtwork?.routeOverlayUrl
+            ? <img alt="" aria-hidden="true" className="story-scene__route-overlay" data-alignment={artwork.routeOverlay.alignment} data-variant={artwork.routeOverlay.variant} src={currentPrivateArtwork.routeOverlayUrl} />
+            : <div aria-hidden="true" className="story-scene__route-overlay story-scene__route-overlay--fallback" data-alignment={artwork.routeOverlay.alignment} data-variant={artwork.routeOverlay.variant} /> : null}
+          {currentPrivateArtwork?.mapPropUrl ? (
+            <img alt="" aria-hidden="true" className="story-scene__map-artwork" src={currentPrivateArtwork.mapPropUrl} />
+          ) : showsMapProp ? (
             <div aria-hidden="true" className="story-scene__map-prop" data-variant={scene.backdrop === 'night' ? 'familiar' : 'changed'}>
               <i />
               <i />

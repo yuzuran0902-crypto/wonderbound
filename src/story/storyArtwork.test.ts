@@ -102,15 +102,20 @@ describe('getStoryArtwork', () => {
 
     expect(getStoryArtwork(opening, 0)).toEqual({
       background: { publicPath: 'assets/backgrounds/opening-village-night.png' },
-      routeOverlay: 'blocked',
+      routeOverlay: { alignment: 'right', privatePath: 'opening-v4/opening-route-blocked-v1.png', variant: 'blocked' },
       characters: [],
     })
     expect(getStoryArtwork(opening, 1).background?.privatePath).toBe('opening/opening-road-dawn.png')
-    expect(getStoryArtwork(opening, 1).routeOverlay).toBe('gap')
+    expect(getStoryArtwork(opening, 1).routeOverlay).toEqual({ alignment: 'right', privatePath: 'opening-v4/opening-route-gap-v1.png', variant: 'gap' })
+
+    opening.scenes = [{ id: 'opening_rev4_scene_25', type: 'narration', text: '地図', backdrop: 'village' }]
+    expect(getStoryArtwork(opening, 0).mapProp).toEqual({ privatePath: 'opening-v4/opening-travel-map-v1.png' })
 
     const region = content('region_01_event_01', 'region')
     region.scenes = [{ id: 'region_01_event_01_rev4_route_01', type: 'dialogue', speaker: 'test', text: 'test', backdrop: 'village' }]
     expect(getStoryArtwork(region, 0).background?.privatePath).toBe('region-01/region-01-hills-day.png')
+    expect(getStoryArtwork(region, 0).routeOverlay?.privatePath).toBe('opening-v4/opening-route-gap-v1.png')
+    expect(getStoryArtwork(region, 0).routeOverlay?.alignment).toBe('right')
     expect(getStoryArtwork(region, 0).characters[0]?.privatePath).toMatch(/^region-01\/region-01-npc-0[12]\.png$/)
   })
 

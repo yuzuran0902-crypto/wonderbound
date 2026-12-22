@@ -2,7 +2,8 @@ import type { StoryEventContent } from '../types/story'
 
 export type StoryArtwork = {
   background?: { publicPath?: string; privatePath?: string }
-  routeOverlay?: 'blocked' | 'gap'
+  routeOverlay?: { alignment: 'center' | 'right'; privatePath: string; variant: 'blocked' | 'gap' }
+  mapProp?: { privatePath: string }
   characters: Array<{
     publicPath?: string
     privatePath?: string
@@ -49,29 +50,45 @@ function stableArtworkVariant(value: string) {
 function getCurrentRevisionArtwork(content: StoryEventContent, sceneIndex: number): StoryArtwork | undefined {
   const scene = content.scenes[sceneIndex]
   if (!scene || !/_rev[234]_/.test(scene.id)) return undefined
+  const mapProp = /_rev4_/.test(scene.id) && scene.text.includes('地図')
+    ? { privatePath: 'opening-v4/opening-travel-map-v1.png' }
+    : undefined
 
   if (content.eventKey === 'opening') {
     const v4SceneNumber = Number(/^opening_rev4_scene_(\d+)$/.exec(scene.id)?.[1] ?? 0)
-    const routeOverlay = v4SceneNumber >= 21 ? (v4SceneNumber <= 28 ? 'blocked' : 'gap') : undefined
+    const routeVariant: 'blocked' | 'gap' | undefined = v4SceneNumber >= 21
+      ? (v4SceneNumber <= 28 ? 'blocked' : 'gap')
+      : undefined
+    const routeOverlay = routeVariant ? {
+      alignment: 'right' as const,
+      privatePath: `opening-v4/opening-route-${routeVariant}-v1.png`,
+      variant: routeVariant,
+    } : undefined
     if (sceneIndex === 0) {
-      return { background: { publicPath: 'assets/backgrounds/opening-village-night.png' }, routeOverlay, characters: [] }
+      return { background: { publicPath: 'assets/backgrounds/opening-village-night.png' }, routeOverlay, mapProp, characters: [] }
     }
 
     const background = scene.backdrop === 'night'
       ? { privatePath: 'opening/opening-hill-night.png' }
       : { privatePath: 'opening/opening-road-dawn.png' }
-    if (scene.type !== 'dialogue') return { background, routeOverlay, characters: [] }
-    if (scene.speaker === '緑の子') return { background, routeOverlay, characters: [publicCharacter('protagonist-green.png')] }
-    if (scene.speaker === '青の子') return { background, routeOverlay, characters: [publicCharacter('protagonist-blue.png')] }
+    if (scene.type !== 'dialogue') return { background, routeOverlay, mapProp, characters: [] }
+    if (scene.speaker === '緑の子') return { background, routeOverlay, mapProp, characters: [publicCharacter('protagonist-green.png')] }
+    if (scene.speaker === '青の子') return { background, routeOverlay, mapProp, characters: [publicCharacter('protagonist-blue.png')] }
     const supportIndex = (sceneIndex % 3) + 1
-    return { background, routeOverlay, characters: [privateCharacter(`opening-support-0${supportIndex}.png`)] }
+    return { background, routeOverlay, mapProp, characters: [privateCharacter(`opening-support-0${supportIndex}.png`)] }
   }
 
+  const routeOverlay = scene.id.includes('_rev4_route_') ? {
+    alignment: content.eventKey.startsWith('region_01_') ? 'right' as const : 'center' as const,
+    privatePath: 'opening-v4/opening-route-gap-v1.png',
+    variant: 'gap' as const,
+  } : undefined
+
   const eventMatch = /^region_(\d{2})_event_(\d{2})$/.exec(content.eventKey)
-  if (!eventMatch) return { characters: [] }
+  if (!eventMatch) return { routeOverlay, mapProp, characters: [] }
   const regionIndex = Number(eventMatch[1])
   const eventIndex = Number(eventMatch[2])
-  if (regionIndex < 1 || regionIndex > 9) return { characters: [] }
+  if (regionIndex < 1 || regionIndex > 9) return { routeOverlay, mapProp, characters: [] }
 
   const regionNumber = String(regionIndex).padStart(2, '0')
   const regionFolder = regionIndex === 9 ? 'region-09-v2' : `region-${regionNumber}`
@@ -89,18 +106,20 @@ function getCurrentRevisionArtwork(content: StoryEventContent, sceneIndex: numbe
     const encounterName = regionIndex === 1 && eventIndex === 6
       ? 'region-01-encounter-02.png'
       : `region-${regionNumber}-encounter-01.png`
-    return { background, characters: [regionAsset(regionFolder, encounterName, 'encounter')] }
+    return { background, routeOverlay, mapProp, characters: [regionAsset(regionFolder, encounterName, 'encounter')] }
   }
 
   if (scene.type === 'dialogue' && scene.speaker) {
     const npcVariant = stableArtworkVariant(scene.speaker)
     return {
       background,
+      routeOverlay,
+      mapProp,
       characters: [regionAsset(regionFolder, `region-${regionNumber}-npc-0${npcVariant}.png`, 'character')],
     }
   }
 
-  return { background, characters: [] }
+  return { background, routeOverlay, mapProp, characters: [] }
 }
 
 export function getStoryArtwork(content: StoryEventContent, sceneIndex: number): StoryArtwork {
