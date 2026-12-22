@@ -11,15 +11,19 @@ const CHARACTER_LABELS: Record<CharacterKey, string> = {
   blue_mage: '青の魔法使い',
 }
 
-export function SettingsScreen({ characterKey, onClose, onSignOut }: {
+export function SettingsScreen({ characterKey, onClose, onSignOut, roomId, userId, weaponStage = 1 }: {
   characterKey: CharacterKey
   onClose: () => void
   onSignOut: () => Promise<void>
+  roomId?: string
+  userId?: string
+  weaponStage?: number
 }) {
   const { effectsVolume, musicVolume, setEffectsVolume, setMusicVolume } = useGameAudio()
   const { powerSaving, reducedMotionSetting, setPowerSaving, setReducedMotion } = useDisplayPreferences()
   const { difficulty, setDifficulty } = useBattleDifficulty()
   const [showBattlePractice, setShowBattlePractice] = useState(false)
+  const [practiceMode, setPracticeMode] = useState<'solo' | 'cooperative'>('solo')
 
   return (
     <div aria-labelledby="settings-title" aria-modal="true" className="settings-screen" role="dialog">
@@ -61,10 +65,25 @@ export function SettingsScreen({ characterKey, onClose, onSignOut }: {
               ))}
             </div>
             <p className="battle-practice-panel__hint">選んだ難易度は本編の戦闘にも反映され、この端末に保存されます。</p>
+            <div aria-label="練習人数" className="battle-practice-mode" role="group">
+              <button aria-pressed={practiceMode === 'solo'} onClick={() => { setPracticeMode('solo'); setShowBattlePractice(false) }} type="button">1人で操作練習</button>
+              <button aria-pressed={practiceMode === 'cooperative'} disabled={!roomId || !userId} onClick={() => { setPracticeMode('cooperative'); setShowBattlePractice(false) }} type="button">2人で連携練習</button>
+            </div>
             <button className="secondary-button" onClick={() => setShowBattlePractice((current) => !current)} type="button">
               {showBattlePractice ? '練習を閉じる' : '戦闘を試す'}
             </button>
-            {showBattlePractice ? <TimingBattle key={difficulty} onComplete={() => undefined} practice /> : null}
+            {showBattlePractice ? (
+              <TimingBattle
+                characterKey={characterKey}
+                key={`${difficulty}:${practiceMode}`}
+                mode={practiceMode}
+                onComplete={() => undefined}
+                practice
+                roomId={roomId}
+                userId={userId}
+                weaponStage={weaponStage}
+              />
+            ) : null}
           </section>
           <p className="panel__note">音量、ミュート、表示設定は、この端末に保存されます。</p>
           <button className="secondary-button" onClick={() => void onSignOut()} type="button">ログアウト</button>

@@ -7,13 +7,17 @@ import { getBattleEffectPaths } from './battleEffects'
 import { getStoryArtwork } from './storyArtwork'
 import { personalizeStoryText, type StoryPlayerNames } from './personalizeStoryText'
 import { TimingBattle } from './TimingBattle'
+import type { CharacterKey } from '../types/room'
 
-export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerNames, weaponStage }: {
+export function StoryPlayer({ characterKey, content, initialChoice, onChoose, onClose, playerNames, roomId, userId, weaponStage }: {
+  characterKey?: CharacterKey
   content: StoryEventContent
   initialChoice: string | null
   onChoose: (choiceKey: string) => Promise<string>
   onClose: () => void
   playerNames: StoryPlayerNames
+  roomId?: string
+  userId?: string
   weaponStage: number
 }) {
   const { play } = useGameAudio()
@@ -192,7 +196,14 @@ export function StoryPlayer({ content, initialChoice, onChoose, onClose, playerN
           <p className="story-script__text">{personalizeStoryText(scene.text, playerNames)}</p>
 
           {scene.type === 'battle' ? (
-            <TimingBattle onComplete={() => setCompletedBattleSceneId(scene.id)} />
+            <TimingBattle
+              battleKey={content.eventKey}
+              characterKey={characterKey}
+              onComplete={() => setCompletedBattleSceneId(scene.id)}
+              roomId={roomId}
+              userId={userId}
+              weaponStage={weaponStage}
+            />
           ) : null}
 
           {scene.type === 'choice' && !selectedOption ? (

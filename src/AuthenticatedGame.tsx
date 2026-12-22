@@ -79,7 +79,7 @@ function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
   const screens: Record<ScreenId, React.ReactNode> = {
     home: <HomeScreen level={journal.level} room={room} totalXp={journal.totalXp} weaponStage={weaponStage} />,
     journal: <JournalScreen journal={journal} />,
-    story: <StoryScreen level={journal.level} playerNames={storyPlayerNames} story={story} weaponStage={weaponStage} />,
+    story: <StoryScreen characterKey={characterKey ?? undefined} level={journal.level} playerNames={storyPlayerNames} roomId={room.id} story={story} userId={userId} weaponStage={weaponStage} />,
     raising: <RaisingScreen partnerName={partnerName} raising={raising} />,
     workshop: <WorkshopScreen workshop={workshop} />,
   }
@@ -98,7 +98,7 @@ function GameExperience({ onSignOut, room, userId }: GameExperienceProps) {
     >
       {screens[activeScreen]}
       {showSettings && characterKey ? (
-        <SettingsScreen characterKey={characterKey} onClose={() => setShowSettings(false)} onSignOut={onSignOut} />
+        <SettingsScreen characterKey={characterKey} onClose={() => setShowSettings(false)} onSignOut={onSignOut} roomId={room.id} userId={userId} weaponStage={weaponStage} />
       ) : null}
     </GameShell>
   )

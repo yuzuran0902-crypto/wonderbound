@@ -9,6 +9,7 @@ import type { useStoryProgress } from '../story/useStoryProgress'
 import type { StoryEventContent } from '../types/story'
 import type { StoryEventConfig } from '../config/story'
 import type { StoryPlayerNames } from '../story/personalizeStoryText'
+import type { CharacterKey } from '../types/room'
 
 type StoryController = ReturnType<typeof useStoryProgress>
 const EVENT_ROLE_LABELS = [
@@ -22,10 +23,13 @@ const EVENT_ROLE_LABELS = [
   '共有選択と決着',
 ] as const
 
-export function StoryScreen({ level, playerNames, story, weaponStage }: {
+export function StoryScreen({ characterKey, level, playerNames, roomId, story, userId, weaponStage }: {
+  characterKey?: CharacterKey
   level: number
   playerNames: StoryPlayerNames
+  roomId?: string
   story: StoryController
+  userId?: string
   weaponStage: number
 }) {
   const { play } = useGameAudio()
@@ -168,6 +172,9 @@ export function StoryScreen({ level, playerNames, story, weaponStage }: {
           onChoose={(choiceKey) => story.choose(activeContent.eventKey, choiceKey)}
           onClose={() => setActiveContent(null)}
           playerNames={playerNames}
+          characterKey={characterKey}
+          roomId={roomId}
+          userId={userId}
           weaponStage={weaponStage}
         />
       ) : null}

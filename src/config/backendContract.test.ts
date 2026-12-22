@@ -69,4 +69,16 @@ describe('frontend and database progression contract', () => {
     expect(migrations).toMatch(/for update skip locked/i)
     expect(migrations).toMatch(/status = 'pending' and requested_by <> auth\.uid\(\)/i)
   })
+
+  it('keeps cooperative commands private until both players lock them', () => {
+    expect(migrations).toMatch(/create table private\.battle_turn_actions/i)
+    expect(migrations).toMatch(/when action\.user_id = auth\.uid\(\) or v_all_commands_locked then action\.command_key/i)
+    expect(migrations).toMatch(/battle_sessions_active_room_key_unique[\s\S]*?where status in \('waiting', 'active', 'paused'\)/i)
+  })
+
+  it('resolves cooperative timing and damage in one server transaction', () => {
+    expect(migrations).toMatch(/create or replace function public\.update_cooperative_battle/i)
+    expect(migrations).toMatch(/for update[\s\S]*?v_server_judgement[\s\S]*?update public\.battle_sessions set[\s\S]*?enemy_hp = greatest/i)
+    expect(migrations).toMatch(/status = 'paused'[\s\S]*?resume_phase = phase/i)
+  })
 })

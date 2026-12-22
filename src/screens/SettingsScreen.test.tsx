@@ -20,6 +20,8 @@ describe('SettingsScreen', () => {
     expect(html).toContain('やさしい')
     expect(html).toContain('標準')
     expect(html).toContain('むずかしい')
+    expect(html).toContain('1人で操作練習')
+    expect(html).toContain('2人で連携練習')
     expect(html).toContain('物語・経験値・進行状況に影響しません')
   })
 })

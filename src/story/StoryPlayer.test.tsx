@@ -48,8 +48,9 @@ describe('StoryPlayer return controls', () => {
       </AudioProvider>,
     )
 
-    expect(html).toContain('タイミングバトル')
-    expect(html).toContain('今だ！ 攻撃')
+    expect(html).toContain('協力コマンドバトル')
+    expect(html).toContain('疾風斬り')
+    expect(html).toContain('一閃')
     expect(html).toContain('disabled=""')
     expect(html).toContain('戦闘中')
   })
